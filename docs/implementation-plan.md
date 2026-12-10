@@ -15,9 +15,17 @@
 - Store the returned access token through the Phase 1 session helper and route login by the returned role.
 - Follow-up: add the role dashboard routes and protected route/session hydration in the app shell phase.
 
-## Phase 3: Shared application shell
+## Phase 3: Authentication, authorization and role-based routing — complete
 
-- Create responsive navigation and role-aware layouts for Employee, Agent, and Admin.
+- Add centralized auth context and `useAuth` state derived from the backend `/auth/me` response.
+- Keep the access token in a same-origin HttpOnly cookie and proxy authenticated API requests through Next route handlers.
+- Protect role dashboards, gate login/registration for authenticated users, and route after login based on the backend role.
+- Handle expired sessions, 401 responses, 403 role denials, and client logout.
+- Backend has no logout route; the frontend clears its session cookie locally.
+
+## Phase 4: Shared application shell
+
+- Create full responsive navigation and role-aware layouts for Employee, Agent, and Admin.
 - Add shared loading, empty, and error states.
 
 ## Phase 4: Employee ticket workflows

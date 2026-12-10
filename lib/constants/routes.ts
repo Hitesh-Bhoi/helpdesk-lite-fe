@@ -21,9 +21,9 @@ export const APP_ROUTES = {
   home: "/",
   login: "/login",
   signup: "/signup",
-  employeeDashboard: "/employee",
-  agentDashboard: "/agent",
-  adminDashboard: "/admin",
+  employeeDashboard: "/employee/dashboard",
+  agentDashboard: "/agent/dashboard",
+  adminDashboard: "/admin/dashboard",
 } as const;
 
 export const ROLE_DASHBOARD_ROUTES = {
