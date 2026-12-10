@@ -3,22 +3,22 @@ import { ClipboardList, LayoutDashboard, Plus, Users, UserRoundCheck } from "luc
 import type { UserRole } from "@/lib/constants/roles";
 import { APP_ROUTES } from "@/lib/constants/routes";
 
-export interface NavigationItem { label: string; href: string; icon: LucideIcon }
+export interface NavigationItem { label: string; href: string; icon: LucideIcon; available: boolean }
 
 export const ROLE_NAVIGATION: Record<UserRole, NavigationItem[]> = {
   employee: [
-    { label: "Dashboard", href: APP_ROUTES.employeeDashboard, icon: LayoutDashboard },
-    { label: "My Tickets", href: "/employee/tickets", icon: ClipboardList },
-    { label: "Create Ticket", href: "/employee/tickets/new", icon: Plus },
+    { label: "Dashboard", href: APP_ROUTES.employeeDashboard, icon: LayoutDashboard, available: true },
+    { label: "My Tickets", href: "/employee/tickets", icon: ClipboardList, available: false },
+    { label: "Create Ticket", href: "/employee/tickets/new", icon: Plus, available: false },
   ],
   agent: [
-    { label: "Dashboard", href: APP_ROUTES.agentDashboard, icon: LayoutDashboard },
-    { label: "All Tickets", href: "/agent/tickets", icon: ClipboardList },
-    { label: "My Assignments", href: "/agent/assignments", icon: UserRoundCheck },
+    { label: "Dashboard", href: APP_ROUTES.agentDashboard, icon: LayoutDashboard, available: true },
+    { label: "All Tickets", href: "/agent/tickets", icon: ClipboardList, available: false },
+    { label: "My Assignments", href: "/agent/assignments", icon: UserRoundCheck, available: false },
   ],
   admin: [
-    { label: "Dashboard", href: APP_ROUTES.adminDashboard, icon: LayoutDashboard },
-    { label: "All Tickets", href: "/admin/tickets", icon: ClipboardList },
-    { label: "Manage Users", href: "/admin/users", icon: Users },
+    { label: "Dashboard", href: APP_ROUTES.adminDashboard, icon: LayoutDashboard, available: true },
+    { label: "All Tickets", href: "/admin/tickets", icon: ClipboardList, available: false },
+    { label: "Manage Users", href: "/admin/users", icon: Users, available: false },
   ],
 };

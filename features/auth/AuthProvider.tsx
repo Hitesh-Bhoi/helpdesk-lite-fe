@@ -8,7 +8,16 @@ import { authService } from "@/features/auth/services/auth.service";
 import { APP_ROUTES, ROLE_DASHBOARD_ROUTES } from "@/lib/constants/routes";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated";
-interface AuthContextValue { user: User | null; role: User["role"] | null; status: AuthStatus; isLoading: boolean; isAuthenticated: boolean; login(input: LoginInput): Promise<void>; logout(): Promise<void> }
+interface AuthContextValue {
+  user: User | null;
+  role: User["role"] | null;
+  status: AuthStatus;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  login(input: LoginInput): Promise<void>;
+  logout(): Promise<void>;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -17,27 +26,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const updateUser = useCallback((nextUser: User | null) => {
+    setUser(nextUser);
+    setStatus(nextUser ? "authenticated" : "unauthenticated");
+  }, []);
+
   useEffect(() => {
     let active = true;
-    authService.me().then((profile) => { if (active) { setUser(profile); setStatus("authenticated"); } })
-      .catch(() => { if (active) { setUser(null); setStatus("unauthenticated"); } });
-    const unauthorized = () => { setUser(null); setStatus("unauthenticated"); if (!pathname.startsWith("/login") && !pathname.startsWith("/signup")) router.replace(APP_ROUTES.login); };
-    const forbidden = () => { if (user) router.replace(ROLE_DASHBOARD_ROUTES[user.role]); };
+    authService.me()
+      .then((profile) => { if (active) updateUser(profile); })
+      .catch(() => { if (active) updateUser(null); });
+    return () => { active = false; };
+  }, [updateUser]);
+
+  useEffect(() => {
+    const unauthorized = () => {
+      updateUser(null);
+      if (!pathname.startsWith(APP_ROUTES.login) && !pathname.startsWith(APP_ROUTES.signup)) router.replace(APP_ROUTES.login);
+    };
+    const forbidden = () => {
+      // Refresh the authoritative role after a denial; admins can change roles while a user is signed in.
+      void authService.me().then(updateUser).catch(() => updateUser(null));
+    };
     window.addEventListener("helpdesk:unauthorized", unauthorized);
     window.addEventListener("helpdesk:forbidden", forbidden);
-    return () => { active = false; window.removeEventListener("helpdesk:unauthorized", unauthorized); window.removeEventListener("helpdesk:forbidden", forbidden); };
-  }, [pathname, router, user]);
+    return () => {
+      window.removeEventListener("helpdesk:unauthorized", unauthorized);
+      window.removeEventListener("helpdesk:forbidden", forbidden);
+    };
+  }, [pathname, router, updateUser]);
 
   const login = useCallback(async (input: LoginInput) => {
     const result = await authService.login(input);
-    setUser(result.user);
-    setStatus("authenticated");
+    updateUser(result.user);
     router.replace(ROLE_DASHBOARD_ROUTES[result.user.role]);
-  }, [router]);
+  }, [router, updateUser]);
 
   const logout = useCallback(async () => {
-    try { await authService.logout(); } finally { setUser(null); setStatus("unauthenticated"); router.replace(APP_ROUTES.login); }
-  }, [router]);
+    try { await authService.logout(); }
+    finally { updateUser(null); router.replace(APP_ROUTES.login); }
+  }, [router, updateUser]);
 
   const value = useMemo(() => ({ user, role: user?.role ?? null, status, isLoading: status === "loading", isAuthenticated: status === "authenticated", login, logout }), [user, status, login, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

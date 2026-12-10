@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HelpDesk Lite frontend
 
-## Getting Started
+HelpDesk Lite is a role-based support ticket application for Employees, Agents, and Admins. This repository contains the Next.js frontend. The Express/MongoDB API is maintained separately in `../server`.
 
-First, run the development server:
+## Technology stack
+
+- Next.js App Router and React
+- TypeScript
+- Tailwind CSS 4
+- Axios for API requests
+- Zod for request form validation
+- Lucide React icons
+
+## Installation and local development
+
+From this directory:
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the backend separately from `../server` after configuring its required database and JWT environment values. The backend defaults to port `5000`; the frontend defaults to port `3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose | Example |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Backend API base URL used by Next.js route handlers to reach the API | `http://localhost:5000/api` |
 
-## Learn More
+Set the production API origin before deploying. The value must include the API path prefix used by the backend.
 
-To learn more about Next.js, take a look at the following resources:
+## Folder structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/                         Next.js routes and same-origin API route handlers
+  api/backend/[...path]/     Authenticated backend API proxy
+  api/session/[action]/      Login, signup, profile, and local logout handlers
+features/
+  auth/                      Auth context, forms, schemas, and role guards
+  dashboard/                 Role dashboard data services and shared panels
+  layout/                    Shared application shell and role navigation
+lib/
+  api/                       Axios clients for backend and session calls
+  constants/                 Role and route constants
+  types/                     API, user, ticket, and comment types
+  utils/                     Shared API error handling
+public/                      Static assets
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Authentication workflow
 
-## Deploy on Vercel
+1. Registration sends name, email, and password to the backend. Public signups receive the Employee role; the frontend does not submit a role.
+2. Login calls the same-origin Next.js session route. It forwards credentials to the backend, then stores the returned bearer JWT in a `HttpOnly`, `SameSite=Lax` cookie. Client JavaScript cannot read the token.
+3. Authenticated API calls go through `/api/backend/*`; the route handler adds the cookie token as a Bearer authorization header when forwarding to the backend.
+4. The auth context restores the current user from `/api/session/me`, backed by the backend `/api/auth/me` endpoint. Role guards use that profile role.
+5. A 401 clears the frontend session and returns to login. A 403 triggers a profile refresh so changed permissions are reflected. Logout clears the frontend cookie; the backend does not expose a logout endpoint.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Role-based routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Role | Dashboard | Sidebar destinations |
+| --- | --- | --- |
+| Employee | `/employee/dashboard` | `/employee/tickets`, `/employee/tickets/new` |
+| Agent | `/agent/dashboard` | `/agent/tickets`, `/agent/assignments` |
+| Admin | `/admin/dashboard` | `/admin/tickets`, `/admin/users` |
+
+Dashboard routes are protected by the corresponding role guard. Backend middleware remains the authority for API permissions; frontend guards only control navigation and page visibility.
+
+## Integrated backend APIs
+
+| Frontend use | Backend endpoint |
+| --- | --- |
+| Registration | `POST /api/auth/signup` |
+| Login | `POST /api/auth/login` |
+| Restore profile | `GET /api/auth/me` |
+| Ticket totals and recent tickets | `GET /api/tickets` with pagination, status, assignment, and sorting filters |
+| Admin user total | `GET /api/users?page=1&limit=1` |
+
+Ticket list responses include pagination metadata used for dashboard totals. Agent dashboard queries use `assignedToMe=true`; Employee results are scoped to the current requester by the backend. Admin user listing requires an Admin role.
+
+## Current scope and follow-up
+
+The dashboard pages show API-driven counts and recent tickets with loading, error, retry, and empty states. Full ticket lists, ticket creation, assignment management, and user-management pages are planned for later implementation. The sidebar links to those planned routes, which are not implemented yet. There is no profile page or backend logout endpoint.

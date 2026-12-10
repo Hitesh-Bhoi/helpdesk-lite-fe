@@ -32,11 +32,13 @@ export function Sidebar({ role, collapsed, mobileOpen, onToggleCollapse, onClose
       </div>
       <nav className="flex-1 space-y-1 px-3 py-6">
         <p className={`mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9aa8b8] ${collapsed ? "md:hidden" : ""}`}>{role} menu</p>
-        {navigation.map(({ label, href, icon: Icon }) => {
+        {navigation.map(({ label, href, icon: Icon, available }) => {
           const active = activeHref === href;
-          return <Link key={href} href={href} onClick={onCloseMobile} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-[#0f766e] ${collapsed ? "md:justify-center md:px-0" : ""} ${active ? "bg-[#e9f5f2] text-[#0b665f]" : "text-[#52647a] hover:bg-[#f4f7fb] hover:text-[#16263b]"}`}>
-            <Icon size={19} aria-hidden="true" className="shrink-0" /><span className={collapsed ? "md:hidden" : ""}>{label}</span>
-          </Link>;
+          const className = `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${collapsed ? "md:justify-center md:px-0" : ""} ${active ? "bg-[#e9f5f2] text-[#0b665f]" : available ? "text-[#52647a] hover:bg-[#f4f7fb] hover:text-[#16263b]" : "cursor-not-allowed text-[#9aa8b8]"}`;
+          const content = <><Icon size={19} aria-hidden="true" className="shrink-0" /><span className={collapsed ? "md:hidden" : ""}>{label}</span></>;
+          return available
+            ? <Link key={href} href={href} onClick={onCloseMobile} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined} className={`${className} focus-visible:outline-2 focus-visible:outline-[#0f766e]`}>{content}</Link>
+            : <span key={href} aria-disabled="true" title={`${label} is not available yet`} className={className}>{content}</span>;
         })}
       </nav>
       <div className="border-t border-[#edf1f5] p-4"><p className={`text-xs text-[#9aa8b8] ${collapsed ? "md:hidden" : ""}`}>Support, made simpler.</p></div>
