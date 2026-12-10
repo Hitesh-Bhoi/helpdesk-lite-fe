@@ -11,13 +11,20 @@ export const userService = {
     if (query.page !== undefined) params.set("page", String(query.page));
     if (query.limit !== undefined) params.set("limit", String(query.limit));
     const search = params.toString();
-    const response = await apiClient.get<PaginatedApiSuccess<UserRecord>>(`${API_ROUTES.users.collection}${search ? `?${search}` : ""}`, { signal });
+    const response = await apiClient.get<PaginatedApiSuccess<UserRecord>>(
+      `${API_ROUTES.users.collection}${search ? `?${search}` : ""}`,
+      { signal },
+    );
     return response.data;
   },
 
   async updateRole(userId: string, input: UpdateUserRoleInput) {
-    if (!userIdSchema.safeParse(userId).success) throw new Error("User identifier is invalid.");
-    const response = await apiClient.patch<ApiSuccess<{ user: UserRecord }>>(API_ROUTES.users.role(userId), input);
+    if (!userIdSchema.safeParse(userId).success)
+      throw new Error("User identifier is invalid.");
+    const response = await apiClient.patch<ApiSuccess<{ user: UserRecord }>>(
+      API_ROUTES.users.role(userId),
+      input,
+    );
     return response.data.data.user;
   },
 };

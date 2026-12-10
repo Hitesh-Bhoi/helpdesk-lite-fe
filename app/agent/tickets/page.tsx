@@ -5,6 +5,13 @@ import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
 import { TicketQueue } from "@/features/tickets/components/TicketQueue";
 import { USER_ROLES } from "@/lib/constants/roles";
 
+// This page is for the agent to view tickets that are assigned to them. It uses the TicketQueue component with the assignedOnly prop set to true, which filters the tickets to only show those that are assigned to the agent user. The page is wrapped in a ProtectedRoute component to ensure that only users with the AGENT role can access it.
 export default function AgentTicketsPage() {
-  return <ProtectedRoute roles={[USER_ROLES.AGENT]}><AppLayout><TicketQueue /></AppLayout></ProtectedRoute>;
+  return (
+    <ProtectedRoute roles={[USER_ROLES.AGENT]}>
+      <AppLayout>
+        <TicketQueue />
+      </AppLayout>
+    </ProtectedRoute>
+  );
 }

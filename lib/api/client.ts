@@ -25,10 +25,13 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-apiClient.interceptors.response.use((response) => response, (error: unknown) => {
-  if (axios.isAxiosError(error) && typeof window !== "undefined") {
-    if (error.response?.status === 401) dispatchAuthSignal("unauthorized");
-    if (error.response?.status === 403) dispatchAuthSignal("forbidden");
-  }
-  return Promise.reject(error);
-});
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && typeof window !== "undefined") {
+      if (error.response?.status === 401) dispatchAuthSignal("unauthorized");
+      if (error.response?.status === 403) dispatchAuthSignal("forbidden");
+    }
+    return Promise.reject(error);
+  },
+);
