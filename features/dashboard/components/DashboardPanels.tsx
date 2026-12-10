@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, type ReactNode } from "react";
-import { AlertCircle, ClipboardList, Clock3, CheckCircle2, CircleDot, Users, Ticket } from "lucide-react";
+import { ClipboardList, Clock3, CheckCircle2, CircleDot, Users, Ticket } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { dashboardService } from "@/features/dashboard/services/dashboard.service";
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import type { Ticket as TicketModel } from "@/lib/types/ticket";
 import { APP_ROUTES } from "@/lib/constants/routes";
+import { ApiErrorState, ComponentLoading, SkeletonCards } from "@/features/shared/components/Feedback";
 
 export function MetricCard({ label, value, icon: Icon, tone, note }: { label: string; value: number | null; icon: LucideIcon; tone: string; note?: string }) {
   return <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm sm:p-6">
@@ -19,9 +20,9 @@ export function MetricCard({ label, value, icon: Icon, tone, note }: { label: st
 function Metrics({ children }: { children: ReactNode }) { return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>; }
 
 function DashboardState({ loading, error, onRetry }: { loading: boolean; error: string; onRetry: () => void }) {
-  if (loading) return <div role="status" className="rounded-2xl border border-[#e2e8f0] bg-white p-6 text-sm text-[#65758b]">Loading dashboard data…</div>;
+  if (loading) return <SkeletonCards />;
   if (!error) return null;
-  return <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#f0c7c3] bg-[#fff6f5] p-5 sm:flex-row sm:items-center sm:justify-between"><p className="flex items-center gap-2 text-sm text-[#9e2f26]"><AlertCircle size={18} aria-hidden="true" />{error}</p><button onClick={onRetry} className="rounded-lg border border-[#e7b6b1] px-3 py-2 text-sm font-semibold text-[#9e2f26] hover:bg-white">Try again</button></div>;
+  return <ApiErrorState message={error} onRetry={onRetry} title="Dashboard data is unavailable" />;
 }
 
 export function TicketStatusBadge({ status }: { status: TicketModel["status"] }) {

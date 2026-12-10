@@ -120,6 +120,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Role dashboards | Complete with documented data limits | Employee, Agent, and Admin dashboards use API-backed statistics; exact unassigned and unsupported closed-ticket counts are unavailable |
 | Ticket management UI | Partial | Employee and Agent flows plus Admin ticket list/assigned/detail/comment/assignment/status views are implemented; Admin user management remains |
 | User administration UI | Complete with API limits | Admin-only paginated user table and confirmed role updates; backend offers no search, role filter, or sorting |
+| Global error handling and fallback UI | Complete | Safe HTTP error mapping, reusable feedback states, route error boundaries, not-found and explicit access-denied UI |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
 | Automated checks | Not run | Per project instruction; schedule once explicitly requested |
@@ -146,8 +147,9 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 16. Admin ticket management | Cross-role paginated ticket list, assigned-to-me view, details, comments, self-assignment and status updates | Complete |
 | 17. User management and role management | Admin-only paginated user table and confirmed backend role changes | Complete |
 | 18. User profile and account experience | Shared profile dropdown, initials fallback, logout and supported account capabilities | Complete; backend provides read-only profiles |
-| 19. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
-| 20. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
+| 19. Global error handling and fallback UI | Safe HTTP status mapping, reusable loading/empty/error states, route error boundaries, not-found and access-denied fallbacks | Complete |
+| 20. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
+| 21. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
 
 ## 7. API dependencies and known limits
 

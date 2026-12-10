@@ -47,7 +47,7 @@ export function LoginForm() {
     try {
       await login(result.data);
     } catch (error) {
-      setApiError(getApiErrorMessage(error, "We couldn’t sign you in. Please try again."));
+      setApiError(getApiErrorMessage(error, "We couldn’t sign you in. Please try again.", { unauthorizedMessage: "The email address or password is incorrect." }));
     } finally {
       requestPending.current = false;
       setPending(false);

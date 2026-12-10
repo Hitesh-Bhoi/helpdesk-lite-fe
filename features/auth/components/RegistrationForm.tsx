@@ -50,7 +50,7 @@ export function RegistrationForm() {
       await authService.signup({ name, email, password });
       setCreated(true);
     } catch (error) {
-      setApiError(getApiErrorMessage(error, "We couldn’t create your account. Please try again."));
+      setApiError(getApiErrorMessage(error, "We couldn’t create your account. Please try again.", { conflictMessage: "An account with this email address already exists." }));
     } finally {
       requestPending.current = false;
       setPending(false);

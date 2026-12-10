@@ -4,7 +4,7 @@ import axios from "axios";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, Ticket as TicketIcon } from "lucide-react";
+import { Ticket as TicketIcon } from "lucide-react";
 import { USER_ROLES } from "@/lib/constants/roles";
 import { TicketFilters } from "@/features/tickets/components/TicketFilters";
 import { TicketPagination } from "@/features/tickets/components/TicketPagination";
@@ -16,6 +16,7 @@ import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/constants/tickets";
 import { getApiErrorMessage } from "@/lib/utils/api-error";
 import type { Ticket } from "@/lib/types/ticket";
 import { notifyTicketDataChanged, onTicketDataChanged } from "@/lib/utils/ticket-events";
+import { ApiErrorState, ComponentLoading, NoResults } from "@/features/shared/components/Feedback";
 
 const DEFAULT_LIMIT = 10;
 const PAGE_LIMITS = [10, 25, 50, 100];
@@ -72,6 +73,9 @@ export function TicketQueue({ role = USER_ROLES.AGENT, assignedOnly = false }: {
     const requestId = ++sequence.current;
     setLoading(true);
     setError("");
+    setTickets([]);
+    setTotal(0);
+    setTotalPages(0);
     const validStatus = Object.values(TICKET_STATUSES).includes(status as Ticket["status"]);
     const validPriority = Object.values(TICKET_PRIORITIES).includes(priority as Ticket["priority"]);
     void ticketService.list({
@@ -135,10 +139,10 @@ export function TicketQueue({ role = USER_ROLES.AGENT, assignedOnly = false }: {
     <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-medium text-[#0f766e]">{user?.name ? `Welcome back, ${user.name}` : `${roleName} workspace`}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#16263b]">{assignedOnly ? "Assigned to Me" : "All Tickets"}</h1><p className="mt-2 text-sm text-[#65758b]">{assignedOnly ? `Tickets currently assigned to your ${roleName.toLowerCase()} account.` : "Browse the support queue and open a ticket to review its conversation."}</p></div><Link href={assignedOnly ? queueRoute : assignedRoute} className="inline-flex min-h-11 items-center rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c]">{assignedOnly ? "All Tickets" : "Assigned to Me"}</Link></header>
     {assignmentFeedback && <div role={assignmentFeedback.type === "error" ? "alert" : "status"} className={`rounded-xl border p-4 text-sm ${assignmentFeedback.type === "error" ? "border-[#f0c7c3] bg-[#fff6f5] text-[#9e2f26]" : "border-[#b9e4dc] bg-[#f1fbf8] text-[#176a55]"}`}>{assignmentFeedback.message}</div>}
     <TicketFilters search={searchText} status={status} priority={priority} pageSize={limit} onSearch={setSearchText} onStatus={(value) => updateQuery({ status: value || null })} onPriority={(value) => updateQuery({ priority: value || null })} onPageSize={(value) => updateQuery({ limit: String(value) })} onClear={clearFilters} hasFilters={hasFilters} assignment={assignment} onAssignment={assignedOnly ? undefined : (value) => updateQuery({ assignedToMe: value || null })} />
-    {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f0c7c3] bg-[#fff6f5] p-4 text-sm text-[#9e2f26]"><span className="inline-flex items-center gap-2"><AlertCircle size={17} />{error}</span><button type="button" onClick={() => setRetry((value) => value + 1)} className="rounded-lg border border-[#e7b6b1] px-3 py-2 font-semibold hover:bg-white">Retry</button></div>}
+    {error && <ApiErrorState message={error} onRetry={() => setRetry((value) => value + 1)} title="Ticket queue is unavailable" />}
     <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-sm">
       <header className="border-b border-[#edf1f5] px-5 py-4"><h2 className="font-semibold text-[#16263b]">{assignment ? "Tickets assigned to me" : "Ticket queue"}</h2><p className="mt-1 text-xs text-[#8291a3]">{loading ? "Loading matching tickets…" : `${total.toLocaleString()} matching ${total === 1 ? "ticket" : "tickets"}`}</p></header>
-      {loading ? <div role="status" className="p-10 text-center text-sm text-[#65758b]">Loading tickets…</div> : error ? <p className="p-10 text-center text-sm text-[#8291a3]">Ticket data is unavailable until the request succeeds.</p> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} audience={role} currentUserId={user?.id} assigningId={assigningId} onAssign={assignToMe} detailHref={(ticket) => `${queueRoute}/${ticket._id}`} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">{hasFilters ? "No tickets match these filters" : "No tickets are available"}</p><p className="mt-1 text-sm text-[#8291a3]">{hasFilters ? "Try adjusting your search or clearing filters." : "Tickets will appear here when they are created."}</p>{hasFilters && <button type="button" onClick={clearFilters} className="mt-4 text-sm font-semibold text-[#0f766e] hover:underline">Clear filters</button>}</div>}
+      {loading ? <div className="p-10 text-center"><ComponentLoading label="Loading tickets…" className="justify-center" /></div> : error ? <p className="p-10 text-center text-sm text-[#8291a3]">Ticket data is unavailable until the request succeeds.</p> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} audience={role} currentUserId={user?.id} assigningId={assigningId} onAssign={assignToMe} detailHref={(ticket) => `${queueRoute}/${ticket._id}`} /> : hasFilters ? <NoResults title="No tickets match these filters" onClear={clearFilters} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">No tickets are available</p><p className="mt-1 text-sm text-[#8291a3]">Tickets will appear here when they are created.</p></div>}
       {!loading && !error && total > 0 && <TicketPagination page={page} totalPages={totalPages} totalRecords={total} limit={limit} onPage={(nextPage) => updateQuery({ page: String(nextPage) }, false)} />}
     </section>
   </main>;
