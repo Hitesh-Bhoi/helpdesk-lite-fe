@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { loginSchema, type LoginInput } from "@/features/auth/schemas/auth.schema";
-import { authService } from "@/features/auth/services/auth.service";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { AuthAlert } from "@/features/auth/components/AuthAlert";
 import { AuthSubmitButton } from "@/features/auth/components/AuthSubmitButton";
 import { FormField, PasswordField } from "@/features/auth/components/AuthFields";
-import { APP_ROUTES, ROLE_DASHBOARD_ROUTES } from "@/lib/constants/routes";
+import { APP_ROUTES } from "@/lib/constants/routes";
 import { getApiErrorMessage } from "@/lib/utils/api-error";
 
 const emptyValues: LoginInput = { email: "", password: "" };
 
 export function LoginForm() {
-  const router = useRouter();
+  const { login } = useAuth();
   const requestPending = useRef(false);
   const [values, setValues] = useState<LoginInput>(emptyValues);
   const [errors, setErrors] = useState<Partial<Record<keyof LoginInput, string>>>({});
@@ -46,8 +45,7 @@ export function LoginForm() {
     setPending(true);
     setErrors({});
     try {
-      const { user } = await authService.login(result.data);
-      router.replace(ROLE_DASHBOARD_ROUTES[user.role]);
+      await login(result.data);
     } catch (error) {
       setApiError(getApiErrorMessage(error, "We couldn’t sign you in. Please try again."));
     } finally {
