@@ -73,7 +73,7 @@ function CreateTicketForm() {
         <select id="priority" {...register("priority")} aria-invalid={Boolean(errors.priority)} className="mt-2 block w-full rounded-xl border border-[#dce4ee] bg-white px-4 py-3 text-sm text-[#16263b] outline-none focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10">
           {priorities.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
-        {errors.priority && <p className="mt-1.5 text-xs text-[#b42318"]>{errors.priority.message}</p>}
+        {errors.priority && <p className="mt-1.5 text-xs text-[#b42318]">{errors.priority.message}</p>}
       </div>
       <div className="flex flex-col-reverse gap-3 border-t border-[#edf1f5] pt-5 sm:flex-row sm:justify-end">
         <Link href={APP_ROUTES.employeeDashboard} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#dce4ee] px-5 text-sm font-semibold text-[#52647a] hover:bg-[#f4f7fb]">Cancel</Link>

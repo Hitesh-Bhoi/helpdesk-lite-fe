@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { LifeBuoy, X } from "lucide-react";
 import type { UserRole } from "@/lib/constants/roles";
 import { ROLE_NAVIGATION } from "@/features/layout/navigation";
@@ -16,10 +16,18 @@ interface SidebarProps {
 
 export function Sidebar({ role, collapsed, mobileOpen, onToggleCollapse, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const navigation = ROLE_NAVIGATION[role];
   const activeHref = [...navigation]
     .sort((left, right) => right.href.length - left.href.length)
-    .find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.href;
+    .find((item) => {
+      const [itemPath, itemQuery] = item.href.split("?");
+      if (itemQuery) {
+        const expected = new URLSearchParams(itemQuery);
+        return pathname === itemPath && [...expected].every(([key, value]) => searchParams.get(key) === value);
+      }
+      return pathname === itemPath || pathname.startsWith(`${itemPath}/`);
+    })?.href;
   return <>
     {mobileOpen && <button aria-label="Close navigation" onClick={onCloseMobile} className="fixed inset-0 z-40 bg-[#10243a]/50 md:hidden" />}
     <aside aria-label="Main navigation" className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#e2e8f0] bg-white transition-transform duration-200 md:sticky md:top-0 md:z-20 md:h-screen md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "md:w-[76px]" : "md:w-64"}`}>

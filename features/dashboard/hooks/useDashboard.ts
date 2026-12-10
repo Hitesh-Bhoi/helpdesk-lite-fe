@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/utils/api-error";
+import { onTicketDataChanged } from "@/lib/utils/ticket-events";
 import type { AdminDashboardData, AgentDashboardData, EmployeeDashboardData } from "@/features/dashboard/services/dashboard.service";
 
 type DashboardData = EmployeeDashboardData | AgentDashboardData | AdminDashboardData;
@@ -18,6 +19,9 @@ export function useDashboard<T extends DashboardData>(load: () => Promise<T>) {
       .catch((reason: unknown) => setError(getApiErrorMessage(reason, "Dashboard data is unavailable right now.")))
       .finally(() => setLoading(false));
   }, [load]);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    refresh();
+    return onTicketDataChanged(refresh);
+  }, [refresh]);
   return { data, error, loading, refresh };
 }

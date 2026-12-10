@@ -13,3 +13,15 @@ export const getApiErrorMessage = (
   }
   return error instanceof Error ? error.message : fallback;
 };
+
+export const getTicketDeleteErrorMessage = (error: unknown): string => {
+  if (axios.isAxiosError<ApiFailure>(error)) {
+    switch (error.response?.status) {
+      case 403: return "You are not allowed to delete this ticket.";
+      case 404: return "This ticket was not found or is no longer eligible for deletion. Refresh the ticket list and try again.";
+      case 409: return "The ticket changed and can no longer be deleted. Refresh the ticket and try again.";
+      default: return getApiErrorMessage(error, "The ticket could not be deleted. Please try again.");
+    }
+  }
+  return getApiErrorMessage(error, "The ticket could not be deleted. Please try again.");
+};

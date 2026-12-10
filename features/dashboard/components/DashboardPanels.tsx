@@ -9,10 +9,10 @@ import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import type { Ticket as TicketModel } from "@/lib/types/ticket";
 import { APP_ROUTES } from "@/lib/constants/routes";
 
-export function MetricCard({ label, value, icon: Icon, tone }: { label: string; value: number | null; icon: LucideIcon; tone: string }) {
+export function MetricCard({ label, value, icon: Icon, tone, note }: { label: string; value: number | null; icon: LucideIcon; tone: string; note?: string }) {
   return <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm sm:p-6">
     <div className="flex items-start justify-between gap-3"><p className="text-sm font-medium text-[#65758b]">{label}</p><span className={`flex size-10 items-center justify-center rounded-xl ${tone}`}><Icon size={19} aria-hidden="true" /></span></div>
-    <p className="mt-5 text-3xl font-semibold tracking-tight text-[#16263b]">{value === null ? "—" : value.toLocaleString()}</p>
+    <p className="mt-5 text-3xl font-semibold tracking-tight text-[#16263b]">{value === null ? "—" : value.toLocaleString()}</p>{note && <p className="mt-2 text-xs leading-5 text-[#8291a3]">{note}</p>}
   </section>;
 }
 
@@ -61,7 +61,11 @@ function EmployeeRecentTickets({ tickets, loading, failed }: { tickets: TicketMo
 export function AgentDashboard({ name }: { name: string }) {
   const load = useCallback(() => dashboardService.agent(), []);
   const { data, loading, error, refresh } = useDashboard(load);
-  return <DashboardFrame name={name} heading="Agent dashboard" subheading="Your assigned queue and current workload."><DashboardState loading={loading} error={error} onRetry={refresh} />{!error && <Metrics><MetricCard label="Assigned tickets" value={data?.assigned ?? null} icon={Ticket} tone="bg-[#e9f5f2] text-[#0f766e]" /><MetricCard label="Pending" value={data?.pending ?? null} icon={CircleDot} tone="bg-[#fff5e8] text-[#b76b12]" /><MetricCard label="In progress" value={data?.inProgress ?? null} icon={Clock3} tone="bg-[#eef2ff] text-[#5367bd]" /><MetricCard label="Resolved" value={data?.resolved ?? null} icon={CheckCircle2} tone="bg-[#edf8f1] text-[#318451]" /></Metrics>}<RecentTickets tickets={data?.recent ?? null} loading={loading} label="Recent assigned tickets" failed={Boolean(error)} /></DashboardFrame>;
+  return <DashboardFrame name={name} heading="Agent dashboard" subheading="Application queue totals and your assigned workload." action={<div className="flex flex-wrap gap-2"><Link href={APP_ROUTES.agentTickets} className="inline-flex min-h-11 items-center rounded-xl border border-[#dce4ee] px-4 text-sm font-semibold text-[#26384e] hover:bg-[#f4f7fb] focus-visible:outline-2 focus-visible:outline-[#0f766e]">All Tickets</Link><Link href={APP_ROUTES.agentAssignments} className="inline-flex min-h-11 items-center rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e]">Assigned to Me</Link></div>}>
+    <DashboardState loading={loading} error={error} onRetry={refresh} />
+    {!error && <><div><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-[#8291a3]">Application queue</h2><Metrics><MetricCard label="Total accessible tickets" value={data?.total ?? null} icon={Ticket} tone="bg-[#e9f5f2] text-[#0f766e]" /><MetricCard label="Unassigned tickets" value={data?.unassigned ?? null} icon={Users} tone="bg-[#eef2ff] text-[#5367bd]" note="Unavailable: the ticket API has no unassigned-ticket filter." /><MetricCard label="All open tickets" value={data?.open ?? null} icon={CircleDot} tone="bg-[#fff5e8] text-[#b76b12]" /><MetricCard label="All in-progress tickets" value={data?.inProgress ?? null} icon={Clock3} tone="bg-[#eef2ff] text-[#5367bd]" /><MetricCard label="All resolved tickets" value={data?.resolved ?? null} icon={CheckCircle2} tone="bg-[#edf8f1] text-[#318451]" /></Metrics></div><div><h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-[#8291a3]">Your assignments</h2><Metrics><MetricCard label="Assigned to me" value={data?.assigned ?? null} icon={Ticket} tone="bg-[#e9f5f2] text-[#0f766e]" /></Metrics></div></>}
+    <RecentTickets tickets={data?.recent ?? null} loading={loading} label="Recent assigned tickets" failed={Boolean(error)} />
+  </DashboardFrame>;
 }
 
 export function AdminDashboard({ name }: { name: string }) {

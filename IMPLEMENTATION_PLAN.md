@@ -117,8 +117,8 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Login and registration | Complete | Backend validation rules, confirmation password, field/API feedback |
 | Auth lifecycle and route guards | Complete | HttpOnly cookie proxy, profile restoration, role redirects, 401/403 handling |
 | Shared application shell | Complete | Responsive role sidebar, topbar/profile dropdown, footer |
-| Role dashboards | Partial | Agent/Admin dashboard data is API-backed; Employee dashboard has an API-backed table and filtered totals; detail/create destination pages remain unimplemented |
-| Ticket management UI | Partial | Employee ticket creation, My Tickets list/filter/pagination, ticket details, and comments are implemented; Agent queue and Admin ticket views remain |
+| Role dashboards | Partial | Employee, Agent, and Admin dashboards use API-backed statistics; Agent unassigned count is unavailable without API support |
+| Ticket management UI | Partial | Employee ticket flows and Agent all-ticket listing/details/comments are implemented; Agent assignment/status actions and Admin ticket views remain |
 | User administration UI | Missing | Backend Admin list and role update APIs exist; frontend pages do not |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
@@ -135,20 +135,27 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 5. Reusable base layout | One shared responsive shell and centralized role navigation | Complete |
 | 6. Role-specific dashboards | Employee, Agent, Admin API-driven dashboard metrics and recent tickets | Complete |
 | 7. Employee ticket creation | Create a ticket with backend validation and Employee-only role guard | Complete |
-| 8. Employee My Tickets | Employee-scoped search, status/priority filters, sorting, pagination, and open-ticket deletion | Complete |
+| 8. Employee My Tickets | Employee-scoped search, status/priority filters, sorting, pagination | Complete |
 | 9. Employee ticket details and comments | Employee-scoped ticket detail, paginated comments, validated comment creation, loading/error/empty states | Complete |
-| 10. Agent ticket workflows | Ticket queue, assignment to self, allowed status transitions, details/comments | Planned |
-| 11. Admin workflows | Cross-role ticket view, paginated user list, role changes | Planned |
-| 12. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
-| 13. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
+| 10. Employee ticket deletion | Confirmed deletion of own open tickets from list/details, backend error handling, list and dashboard refresh | Complete |
+| 11. Agent dashboard | Application-wide queue totals, Agent assignment totals, recent assigned tickets and navigation actions | Complete; unassigned count awaits API support |
+| 12. Agent All Tickets | Agent queue search, status/priority/assignment filters, sorting, pagination, details and comments | Complete |
+| 13. Agent ticket actions | Assignment to self and allowed status transitions | Planned |
+| 14. Admin workflows | Cross-role ticket view, paginated user list, role changes | Planned |
+| 15. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
+| 16. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
 
 ## 7. API dependencies and known limits
 
 Current dashboard cards can use the existing paginated endpoints and their `totalRecords` metadata; no dedicated dashboard-statistics endpoint is required. Dashboard loads make several filtered list requests in parallel, so a dedicated aggregate endpoint could reduce request count later but is not currently required.
 
-Missing backend dependencies for planned frontend work: none identified for the listed ticket/user flows. The backend has no logout/revocation endpoint, no token refresh endpoint, and no profile update endpoint. Consequently logout is client-cookie clearing, expired JWTs require a fresh login, and profile editing is out of scope unless backend capabilities are added.
+The listed ticket and user workflows have backend endpoints. The Agent dashboard's unassigned count needs a backend null-assignee filter or aggregate endpoint. The backend has no logout/revocation endpoint, no token refresh endpoint, and no profile update endpoint. Consequently logout is client-cookie clearing, expired JWTs require a fresh login, and profile editing is out of scope unless backend capabilities are added.
 
 The ticket list and detail endpoints return requester/assignee ObjectIds without populated user profiles, so the UI uses ID fallbacks instead of names. The ticket API supports title text search, status, priority, `createdAt`/`updatedAt` sorting, and page/limit; it does not support categories. Attachments are not present in the backend ticket model or API response.
+
+The Agent dashboard retrieves total accessible tickets, application-wide status counts, and current-Agent assignments from existing pagination metadata and `assignedToMe=true`. The backend has no `assignee is null` filter or aggregate endpoint, so the exact unassigned count is unavailable. The Agent list and details routes are implemented against the existing accessible ticket APIs.
+
+The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported.
 
 ### Phase 2 architecture decisions
 

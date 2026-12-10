@@ -13,8 +13,8 @@ export const ROLE_NAVIGATION: Record<UserRole, NavigationItem[]> = {
   ],
   agent: [
     { label: "Dashboard", href: APP_ROUTES.agentDashboard, icon: LayoutDashboard, available: true },
-    { label: "All Tickets", href: "/agent/tickets", icon: ClipboardList, available: false },
-    { label: "My Assignments", href: "/agent/assignments", icon: UserRoundCheck, available: false },
+    { label: "All Tickets", href: APP_ROUTES.agentTickets, icon: ClipboardList, available: true },
+    { label: "My Assignments", href: APP_ROUTES.agentAssignments, icon: UserRoundCheck, available: true },
   ],
   admin: [
     { label: "Dashboard", href: APP_ROUTES.adminDashboard, icon: LayoutDashboard, available: true },

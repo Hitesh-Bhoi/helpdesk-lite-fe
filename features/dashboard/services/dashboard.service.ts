@@ -22,8 +22,10 @@ export interface EmployeeDashboardData {
 }
 
 export interface AgentDashboardData {
+  total: number;
+  unassigned: number | null;
   assigned: number;
-  pending: number;
+  open: number;
   inProgress: number;
   resolved: number;
   recent: Ticket[];
@@ -50,14 +52,24 @@ export const dashboardService = {
   },
 
   async agent(): Promise<AgentDashboardData> {
-    const [assigned, pending, inProgress, resolved, recent] = await Promise.all([
+    const [all, assigned, open, inProgress, resolved, recent] = await Promise.all([
+      ticketPage({ page: 1, limit: 1 }),
       ticketPage({ page: 1, limit: 1, assignedToMe: true }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: TICKET_STATUSES.OPEN }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: TICKET_STATUSES.IN_PROGRESS }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: TICKET_STATUSES.RESOLVED }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }),
       ticketPage({ page: 1, limit: 5, assignedToMe: true, sortBy: "updatedAt", sortOrder: "desc" }),
     ]);
-    return { assigned: assigned.pagination.totalRecords, pending: pending.pagination.totalRecords, inProgress: inProgress.pagination.totalRecords, resolved: resolved.pagination.totalRecords, recent: recent.data };
+    return {
+      total: all.pagination.totalRecords,
+      // The API has no unassigned filter, so this exact count is unavailable without an API change.
+      unassigned: null,
+      assigned: assigned.pagination.totalRecords,
+      open: open.pagination.totalRecords,
+      inProgress: inProgress.pagination.totalRecords,
+      resolved: resolved.pagination.totalRecords,
+      recent: recent.data,
+    };
   },
 
   async admin(): Promise<AdminDashboardData> {
