@@ -25,3 +25,15 @@ export const getTicketDeleteErrorMessage = (error: unknown): string => {
   }
   return getApiErrorMessage(error, "The ticket could not be deleted. Please try again.");
 };
+
+export const getTicketStatusErrorMessage = (error: unknown): string => {
+  if (axios.isAxiosError<ApiFailure>(error)) {
+    switch (error.response?.status) {
+      case 403: return "You are not authorized to update this ticket's status.";
+      case 404: return "This ticket is no longer available. Refresh the ticket list.";
+      case 409: return "The ticket status changed before your update completed. The latest status has been loaded.";
+      default: return getApiErrorMessage(error, "The ticket status could not be updated.");
+    }
+  }
+  return getApiErrorMessage(error, "The ticket status could not be updated.");
+};

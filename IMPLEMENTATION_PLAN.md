@@ -118,7 +118,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Auth lifecycle and route guards | Complete | HttpOnly cookie proxy, profile restoration, role redirects, 401/403 handling |
 | Shared application shell | Complete | Responsive role sidebar, topbar/profile dropdown, footer |
 | Role dashboards | Partial | Employee, Agent, and Admin dashboards use API-backed statistics; Agent unassigned count is unavailable without API support |
-| Ticket management UI | Partial | Employee ticket flows and Agent all-ticket/assigned listings, details, comments and self-assignment are implemented; Agent status actions and Admin ticket views remain |
+| Ticket management UI | Partial | Employee ticket flows and Agent all-ticket/assigned listings, details, comments, self-assignment and status transitions are implemented; Admin ticket views remain |
 | User administration UI | Missing | Backend Admin list and role update APIs exist; frontend pages do not |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
@@ -141,7 +141,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 11. Agent dashboard | Application-wide queue totals, Agent assignment totals, recent assigned tickets and navigation actions | Complete; unassigned count awaits API support |
 | 12. Agent All Tickets | Agent queue search, status/priority/assignment filters, sorting, pagination, details and comments | Complete |
 | 13. Ticket self-assignment and Assigned to Me | Backend-enforced self-assignment, conflict refresh, Agent-assigned listing | Complete |
-| 14. Agent ticket status actions | Allowed status transitions | Planned |
+| 14. Ticket status management | Role-authorized forward transitions, confirmation, conflict refresh and shared status control | Complete |
 | 15. Admin workflows | Cross-role ticket view, paginated user list, role changes | Planned |
 | 16. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
 | 17. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |

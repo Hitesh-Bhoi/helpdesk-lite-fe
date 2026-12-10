@@ -10,12 +10,14 @@ import { DeleteTicketDialog } from "@/features/tickets/components/DeleteTicketDi
 import { CommentForm } from "@/features/tickets/components/CommentForm";
 import { CommentList } from "@/features/tickets/components/CommentList";
 import { TicketInformation } from "@/features/tickets/components/TicketInformation";
+import { TicketStatusControl } from "@/features/tickets/components/TicketStatusControl";
 import { ticketService } from "@/features/tickets/services/ticket.service";
 import { TicketPriorityBadge, TicketStatusBadge } from "@/features/dashboard/components/DashboardPanels";
 import { APP_ROUTES } from "@/lib/constants/routes";
 import { getApiErrorMessage } from "@/lib/utils/api-error";
 import { notifyTicketDataChanged } from "@/lib/utils/ticket-events";
 import { TICKET_STATUSES } from "@/lib/constants/tickets";
+import { USER_ROLES } from "@/lib/constants/roles";
 import type { PaginationMetadata } from "@/lib/types/api";
 import type { Ticket, TicketComment } from "@/lib/types/ticket";
 
@@ -160,6 +162,7 @@ export function TicketDetails({ ticketId, backHref = APP_ROUTES.employeeTickets,
     </header>
     {assignmentFeedback && <p role={assignmentFeedback.type === "error" ? "alert" : "status"} className={`rounded-xl border p-4 text-sm ${assignmentFeedback.type === "error" ? "border-[#f0c7c3] bg-[#fff6f5] text-[#9e2f26]" : "border-[#b9e4dc] bg-[#f1fbf8] text-[#176a55]"}`}>{assignmentFeedback.message}</p>}
     <TicketInformation ticket={ticket} currentUserId={user?.id} />
+    {(user?.role === USER_ROLES.AGENT || user?.role === USER_ROLES.ADMIN) && <TicketStatusControl ticket={ticket} onUpdated={setTicket} onUnavailable={() => { setTicket(null); setError("This ticket is no longer available."); }} />}
     <CommentList comments={comments} loading={commentsLoading} error={commentsError} hasMore={Boolean(pagination?.hasNextPage)} loadingMore={loadingMore} onRetry={retryLoad} onLoadMore={() => void loadMore()} />
     {!commentsLoading && <CommentForm key={ticketId} ticketId={ticketId} onCommentAdded={onCommentAdded} />}
     <DeleteTicketDialog ticket={ticketToDelete} onClose={() => setTicketToDelete(null)} onConfirm={confirmDelete} onRefresh={retryLoad} />
