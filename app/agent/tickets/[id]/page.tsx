@@ -9,5 +9,5 @@ import { APP_ROUTES } from "@/lib/constants/routes";
 
 export default function AgentTicketDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  return <ProtectedRoute roles={[USER_ROLES.AGENT]}><AppLayout><TicketDetails key={id} ticketId={id} backHref={APP_ROUTES.agentTickets} workspaceLabel="Agent workspace" allowDelete={false} allowAssignment /></AppLayout></ProtectedRoute>;
+  return <ProtectedRoute roles={[USER_ROLES.AGENT]}><AppLayout><TicketDetails key={id} ticketId={id} backHref={APP_ROUTES.agentTickets} workspaceLabel="Agent workspace" /></AppLayout></ProtectedRoute>;
 }

@@ -2,9 +2,9 @@
 
 import { AppLayout } from "@/features/layout/components/AppLayout";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
-import { AgentTicketsContent } from "@/features/tickets/components/AgentTicketList";
+import { TicketQueue } from "@/features/tickets/components/TicketQueue";
 import { USER_ROLES } from "@/lib/constants/roles";
 
 export default function AgentTicketsPage() {
-  return <ProtectedRoute roles={[USER_ROLES.AGENT]}><AppLayout><AgentTicketsContent /></AppLayout></ProtectedRoute>;
+  return <ProtectedRoute roles={[USER_ROLES.AGENT]}><AppLayout><TicketQueue /></AppLayout></ProtectedRoute>;
 }

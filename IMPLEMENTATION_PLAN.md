@@ -118,7 +118,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Auth lifecycle and route guards | Complete | HttpOnly cookie proxy, profile restoration, role redirects, 401/403 handling |
 | Shared application shell | Complete | Responsive role sidebar, topbar/profile dropdown, footer |
 | Role dashboards | Complete with documented data limits | Employee, Agent, and Admin dashboards use API-backed statistics; exact unassigned and unsupported closed-ticket counts are unavailable |
-| Ticket management UI | Partial | Employee ticket flows and Agent all-ticket/assigned listings, details, comments, self-assignment and status transitions are implemented; Admin ticket views remain |
+| Ticket management UI | Partial | Employee and Agent flows plus Admin ticket list/assigned/detail/comment/assignment/status views are implemented; Admin user management remains |
 | User administration UI | Missing | Backend Admin list and role update APIs exist; frontend pages do not |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
@@ -143,9 +143,10 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 13. Ticket self-assignment and Assigned to Me | Backend-enforced self-assignment, conflict refresh, Agent-assigned listing | Complete |
 | 14. Ticket status management | Role-authorized forward transitions, confirmation, conflict refresh and shared status control | Complete |
 | 15. Admin dashboard | Full user-role totals, ticket/status totals, recent activity and management navigation | Complete; unassigned/closed ticket metrics await backend support |
-| 16. Admin workflows | Cross-role ticket view, paginated user list, role changes | Planned |
-| 17. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
-| 18. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
+| 16. Admin ticket management | Cross-role paginated ticket list, assigned-to-me view, details, comments, self-assignment and status updates | Complete |
+| 17. Admin user management | Paginated user list and role changes | Planned |
+| 18. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
+| 19. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
 
 ## 7. API dependencies and known limits
 
@@ -159,7 +160,7 @@ The Agent dashboard retrieves total accessible tickets, application-wide status 
 
 The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported. Assignment uses the authenticated Agent identity and the backend's atomic self-assignment endpoint; a 409 causes the frontend to refresh the ticket state.
 
-Admin role totals use the Admin-only user list API and aggregate all paginated records, verifying the unique user count against pagination metadata before displaying role subtotals. The backend does not expose an unassigned-ticket filter or a `closed` status, so those Admin dashboard metrics show unavailable states. Admin ticket and user management navigation destinations are planned for Phase 16.
+Admin role totals use the Admin-only user list API and aggregate all paginated records, verifying the unique user count against pagination metadata before displaying role subtotals. The backend does not expose an unassigned-ticket filter or a `closed` status, so those Admin dashboard metrics show unavailable states. Admin ticket list, assigned list, details, comments, self-assignment and status management use the existing Admin-authorized ticket APIs. Admin user management remains planned.
 
 ### Phase 2 architecture decisions
 

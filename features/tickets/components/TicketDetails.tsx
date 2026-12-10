@@ -11,13 +11,12 @@ import { CommentForm } from "@/features/tickets/components/CommentForm";
 import { CommentList } from "@/features/tickets/components/CommentList";
 import { TicketInformation } from "@/features/tickets/components/TicketInformation";
 import { TicketStatusControl } from "@/features/tickets/components/TicketStatusControl";
+import { canAssignTicketToSelf, canDeleteTicket, canUpdateTicketStatus, canViewAllTickets } from "@/lib/constants/ticket-permissions";
 import { ticketService } from "@/features/tickets/services/ticket.service";
 import { TicketPriorityBadge, TicketStatusBadge } from "@/features/dashboard/components/DashboardPanels";
 import { APP_ROUTES } from "@/lib/constants/routes";
 import { getApiErrorMessage } from "@/lib/utils/api-error";
 import { notifyTicketDataChanged } from "@/lib/utils/ticket-events";
-import { TICKET_STATUSES } from "@/lib/constants/tickets";
-import { USER_ROLES } from "@/lib/constants/roles";
 import type { PaginationMetadata } from "@/lib/types/api";
 import type { Ticket, TicketComment } from "@/lib/types/ticket";
 
@@ -27,7 +26,7 @@ function ticketCode(id: string) {
   return `#${id.slice(-6).toUpperCase()}`;
 }
 
-export function TicketDetails({ ticketId, backHref = APP_ROUTES.employeeTickets, workspaceLabel = "Employee workspace", allowDelete = true, allowAssignment = false }: { ticketId: string; backHref?: string; workspaceLabel?: string; allowDelete?: boolean; allowAssignment?: boolean }) {
+export function TicketDetails({ ticketId, backHref = APP_ROUTES.employeeTickets, workspaceLabel = "Employee workspace" }: { ticketId: string; backHref?: string; workspaceLabel?: string }) {
   const router = useRouter();
   const { user } = useAuth();
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -119,7 +118,7 @@ export function TicketDetails({ ticketId, backHref = APP_ROUTES.employeeTickets,
   };
 
   const assignToMe = async () => {
-    if (!ticket || assigningRef.current || ticket.assignee || !allowAssignment) return;
+    if (!ticket || assigningRef.current || !user || !canAssignTicketToSelf(user.role, ticket)) return;
     assigningRef.current = true;
     setAssigning(true);
     setAssignmentFeedback(null);
@@ -158,11 +157,11 @@ export function TicketDetails({ ticketId, backHref = APP_ROUTES.employeeTickets,
     <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-[#65758b] hover:text-[#0f766e] focus-visible:outline-2 focus-visible:outline-[#0f766e]"><ArrowLeft size={17} aria-hidden="true" />Back to tickets</Link>
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0"><p className="text-sm font-medium text-[#0f766e]">{workspaceLabel} · {ticketCode(ticket._id)}</p><h1 className="mt-1 break-words text-2xl font-semibold tracking-tight text-[#16263b]">{ticket.title || "Untitled ticket"}</h1><p className="mt-2 inline-flex items-center gap-2"><TicketStatusBadge status={ticket.status} /><TicketPriorityBadge priority={ticket.priority} /></p></div>
-      <div className="flex flex-wrap gap-2">{allowAssignment && !ticket.assignee && <button type="button" onClick={() => void assignToMe()} disabled={assigning} aria-busy={assigning} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c] disabled:cursor-wait disabled:opacity-60"><UserRoundPlus size={16} aria-hidden="true" />{assigning ? "Assigning…" : "Assign to Me"}</button>}{allowAssignment && ticket.assignee === user?.id && <span className="inline-flex min-h-10 items-center rounded-xl bg-[#e9f5f2] px-4 text-sm font-semibold text-[#0b665f]">Assigned to you</span>}{allowDelete && ticket.status === TICKET_STATUSES.OPEN && <button type="button" onClick={() => setTicketToDelete(ticket)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#f0c7c3] px-4 text-sm font-semibold text-[#9e2f26] hover:bg-[#fff6f5] focus-visible:outline-2 focus-visible:outline-[#0f766e]"><Trash2 size={16} aria-hidden="true" />Delete ticket</button>}<button type="button" onClick={retryLoad} className="inline-flex min-h-10 items-center rounded-xl border border-[#dce4ee] px-4 text-sm font-semibold text-[#26384e] hover:bg-[#f4f7fb]">Reload ticket</button></div>
+      <div className="flex flex-wrap gap-2">{user && canAssignTicketToSelf(user.role, ticket) && <button type="button" onClick={() => void assignToMe()} disabled={assigning} aria-busy={assigning} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c] disabled:cursor-wait disabled:opacity-60"><UserRoundPlus size={16} aria-hidden="true" />{assigning ? "Assigning…" : "Assign to Me"}</button>}{user && canViewAllTickets(user.role) && ticket.assignee === user.id && <span className="inline-flex min-h-10 items-center rounded-xl bg-[#e9f5f2] px-4 text-sm font-semibold text-[#0b665f]">Assigned to you</span>}{user && canDeleteTicket(user.role, ticket) && <button type="button" onClick={() => setTicketToDelete(ticket)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#f0c7c3] px-4 text-sm font-semibold text-[#9e2f26] hover:bg-[#fff6f5] focus-visible:outline-2 focus-visible:outline-[#0f766e]"><Trash2 size={16} aria-hidden="true" />Delete ticket</button>}<button type="button" onClick={retryLoad} className="inline-flex min-h-10 items-center rounded-xl border border-[#dce4ee] px-4 text-sm font-semibold text-[#26384e] hover:bg-[#f4f7fb]">Reload ticket</button></div>
     </header>
     {assignmentFeedback && <p role={assignmentFeedback.type === "error" ? "alert" : "status"} className={`rounded-xl border p-4 text-sm ${assignmentFeedback.type === "error" ? "border-[#f0c7c3] bg-[#fff6f5] text-[#9e2f26]" : "border-[#b9e4dc] bg-[#f1fbf8] text-[#176a55]"}`}>{assignmentFeedback.message}</p>}
     <TicketInformation ticket={ticket} currentUserId={user?.id} />
-    {(user?.role === USER_ROLES.AGENT || user?.role === USER_ROLES.ADMIN) && <TicketStatusControl ticket={ticket} onUpdated={setTicket} onUnavailable={() => { setTicket(null); setError("This ticket is no longer available."); }} />}
+    {user && canUpdateTicketStatus(user.role) && <TicketStatusControl ticket={ticket} onUpdated={setTicket} onUnavailable={() => { setTicket(null); setError("This ticket is no longer available."); }} />}
     <CommentList comments={comments} loading={commentsLoading} error={commentsError} hasMore={Boolean(pagination?.hasNextPage)} loadingMore={loadingMore} onRetry={retryLoad} onLoadMore={() => void loadMore()} />
     {!commentsLoading && <CommentForm key={ticketId} ticketId={ticketId} onCommentAdded={onCommentAdded} />}
     <DeleteTicketDialog ticket={ticketToDelete} onClose={() => setTicketToDelete(null)} onConfirm={confirmDelete} onRefresh={retryLoad} />

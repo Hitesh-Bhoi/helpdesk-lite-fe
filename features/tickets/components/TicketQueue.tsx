@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Ticket as TicketIcon } from "lucide-react";
+import { USER_ROLES } from "@/lib/constants/roles";
 import { TicketFilters } from "@/features/tickets/components/TicketFilters";
 import { TicketPagination } from "@/features/tickets/components/TicketPagination";
 import { TicketTable } from "@/features/tickets/components/TicketTable";
@@ -19,7 +20,7 @@ import { notifyTicketDataChanged, onTicketDataChanged } from "@/lib/utils/ticket
 const DEFAULT_LIMIT = 10;
 const PAGE_LIMITS = [10, 25, 50, 100];
 
-export function AgentTicketsContent({ assignedOnly = false }: { assignedOnly?: boolean }) {
+export function TicketQueue({ role = USER_ROLES.AGENT, assignedOnly = false }: { role?: typeof USER_ROLES.AGENT | typeof USER_ROLES.ADMIN; assignedOnly?: boolean }) {
   const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -33,6 +34,9 @@ export function AgentTicketsContent({ assignedOnly = false }: { assignedOnly?: b
   const assignment = assignedOnly || query.get("assignedToMe") === "true" ? "true" : "";
   const sortBy = query.get("sortBy") === "updatedAt" ? "updatedAt" : "createdAt";
   const sortOrder = query.get("sortOrder") === "asc" ? "asc" : "desc";
+  const queueRoute = role === USER_ROLES.ADMIN ? APP_ROUTES.adminTickets : APP_ROUTES.agentTickets;
+  const assignedRoute = role === USER_ROLES.ADMIN ? APP_ROUTES.adminAssignedTickets : APP_ROUTES.agentAssignments;
+  const roleName = role === USER_ROLES.ADMIN ? "Administrator" : "Agent";
   const [searchText, setSearchText] = useState(query.get("search") ?? "");
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [total, setTotal] = useState(0);
@@ -85,7 +89,7 @@ export function AgentTicketsContent({ assignedOnly = false }: { assignedOnly?: b
     }).catch((reason: unknown) => {
       if (controller.signal.aborted || requestId !== sequence.current) return;
       const message = axios.isAxiosError(reason) && reason.response?.status === 403
-        ? "Your account is not allowed to view the Agent ticket queue."
+        ? `Your account is not allowed to view the ${roleName} ticket queue.`
         : getApiErrorMessage(reason, "Tickets could not be loaded.");
       setError(message);
       setTickets([]);
@@ -128,13 +132,13 @@ export function AgentTicketsContent({ assignedOnly = false }: { assignedOnly?: b
   };
 
   return <main className="mx-auto w-full max-w-7xl space-y-6">
-    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-medium text-[#0f766e]">{user?.name ? `Welcome back, ${user.name}` : "Agent workspace"}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#16263b]">{assignedOnly ? "Assigned to Me" : "All Tickets"}</h1><p className="mt-2 text-sm text-[#65758b]">{assignedOnly ? "Tickets currently assigned to your agent account." : "Browse the support queue and open a ticket to review its conversation."}</p></div><Link href={assignedOnly ? APP_ROUTES.agentTickets : APP_ROUTES.agentAssignments} className="inline-flex min-h-11 items-center rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c]">{assignedOnly ? "All Tickets" : "Assigned to Me"}</Link></header>
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-medium text-[#0f766e]">{user?.name ? `Welcome back, ${user.name}` : `${roleName} workspace`}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#16263b]">{assignedOnly ? "Assigned to Me" : "All Tickets"}</h1><p className="mt-2 text-sm text-[#65758b]">{assignedOnly ? `Tickets currently assigned to your ${roleName.toLowerCase()} account.` : "Browse the support queue and open a ticket to review its conversation."}</p></div><Link href={assignedOnly ? queueRoute : assignedRoute} className="inline-flex min-h-11 items-center rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c]">{assignedOnly ? "All Tickets" : "Assigned to Me"}</Link></header>
     {assignmentFeedback && <div role={assignmentFeedback.type === "error" ? "alert" : "status"} className={`rounded-xl border p-4 text-sm ${assignmentFeedback.type === "error" ? "border-[#f0c7c3] bg-[#fff6f5] text-[#9e2f26]" : "border-[#b9e4dc] bg-[#f1fbf8] text-[#176a55]"}`}>{assignmentFeedback.message}</div>}
     <TicketFilters search={searchText} status={status} priority={priority} pageSize={limit} onSearch={setSearchText} onStatus={(value) => updateQuery({ status: value || null })} onPriority={(value) => updateQuery({ priority: value || null })} onPageSize={(value) => updateQuery({ limit: String(value) })} onClear={clearFilters} hasFilters={hasFilters} assignment={assignment} onAssignment={assignedOnly ? undefined : (value) => updateQuery({ assignedToMe: value || null })} />
     {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f0c7c3] bg-[#fff6f5] p-4 text-sm text-[#9e2f26]"><span className="inline-flex items-center gap-2"><AlertCircle size={17} />{error}</span><button type="button" onClick={() => setRetry((value) => value + 1)} className="rounded-lg border border-[#e7b6b1] px-3 py-2 font-semibold hover:bg-white">Retry</button></div>}
     <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-sm">
       <header className="border-b border-[#edf1f5] px-5 py-4"><h2 className="font-semibold text-[#16263b]">{assignment ? "Tickets assigned to me" : "Ticket queue"}</h2><p className="mt-1 text-xs text-[#8291a3]">{loading ? "Loading matching tickets…" : `${total.toLocaleString()} matching ${total === 1 ? "ticket" : "tickets"}`}</p></header>
-      {loading ? <div role="status" className="p-10 text-center text-sm text-[#65758b]">Loading tickets…</div> : error ? <p className="p-10 text-center text-sm text-[#8291a3]">Ticket data is unavailable until the request succeeds.</p> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} audience="agent" currentUserId={user?.id} assigningId={assigningId} onAssign={assignToMe} detailHref={(ticket) => `${APP_ROUTES.agentTickets}/${ticket._id}`} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">{hasFilters ? "No tickets match these filters" : "No tickets are available"}</p><p className="mt-1 text-sm text-[#8291a3]">{hasFilters ? "Try adjusting your search or clearing filters." : "Tickets will appear here when they are created."}</p>{hasFilters && <button type="button" onClick={clearFilters} className="mt-4 text-sm font-semibold text-[#0f766e] hover:underline">Clear filters</button>}</div>}
+      {loading ? <div role="status" className="p-10 text-center text-sm text-[#65758b]">Loading tickets…</div> : error ? <p className="p-10 text-center text-sm text-[#8291a3]">Ticket data is unavailable until the request succeeds.</p> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} audience={role} currentUserId={user?.id} assigningId={assigningId} onAssign={assignToMe} detailHref={(ticket) => `${queueRoute}/${ticket._id}`} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">{hasFilters ? "No tickets match these filters" : "No tickets are available"}</p><p className="mt-1 text-sm text-[#8291a3]">{hasFilters ? "Try adjusting your search or clearing filters." : "Tickets will appear here when they are created."}</p>{hasFilters && <button type="button" onClick={clearFilters} className="mt-4 text-sm font-semibold text-[#0f766e] hover:underline">Clear filters</button>}</div>}
       {!loading && !error && total > 0 && <TicketPagination page={page} totalPages={totalPages} totalRecords={total} limit={limit} onPage={(nextPage) => updateQuery({ page: String(nextPage) }, false)} />}
     </section>
   </main>;

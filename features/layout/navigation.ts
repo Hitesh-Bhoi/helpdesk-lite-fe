@@ -18,7 +18,8 @@ export const ROLE_NAVIGATION: Record<UserRole, NavigationItem[]> = {
   ],
   admin: [
     { label: "Dashboard", href: APP_ROUTES.adminDashboard, icon: LayoutDashboard, available: true },
-    { label: "All Tickets", href: APP_ROUTES.adminTickets, icon: ClipboardList, available: false },
+    { label: "All Tickets", href: APP_ROUTES.adminTickets, icon: ClipboardList, available: true },
+    { label: "Assigned to Me", href: APP_ROUTES.adminAssignedTickets, icon: UserRoundCheck, available: true },
     { label: "Manage Users", href: APP_ROUTES.adminUsers, icon: Users, available: false },
   ],
 };
