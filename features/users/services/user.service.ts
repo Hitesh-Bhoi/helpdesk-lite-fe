@@ -5,12 +5,12 @@ import type { UserRecord } from "@/lib/types/user";
 import type { UserListQuery, UpdateUserRoleInput } from "@/lib/types/requests";
 
 export const userService = {
-  async list(query: UserListQuery = {}) {
+  async list(query: UserListQuery = {}, signal?: AbortSignal) {
     const params = new URLSearchParams();
     if (query.page !== undefined) params.set("page", String(query.page));
     if (query.limit !== undefined) params.set("limit", String(query.limit));
     const search = params.toString();
-    const response = await apiClient.get<PaginatedApiSuccess<UserRecord>>(`${API_ROUTES.users.collection}${search ? `?${search}` : ""}`);
+    const response = await apiClient.get<PaginatedApiSuccess<UserRecord>>(`${API_ROUTES.users.collection}${search ? `?${search}` : ""}`, { signal });
     return response.data;
   },
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/utils/api-error";
 import { onTicketDataChanged } from "@/lib/utils/ticket-events";
+import { onUserDataChanged } from "@/lib/utils/user-events";
 import type { AdminDashboardData, AgentDashboardData, EmployeeDashboardData } from "@/features/dashboard/services/dashboard.service";
 
 type DashboardData = EmployeeDashboardData | AgentDashboardData | AdminDashboardData;
@@ -21,7 +22,9 @@ export function useDashboard<T extends DashboardData>(load: () => Promise<T>) {
   }, [load]);
   useEffect(() => {
     refresh();
-    return onTicketDataChanged(refresh);
+    const unsubscribeTickets = onTicketDataChanged(refresh);
+    const unsubscribeUsers = onUserDataChanged(refresh);
+    return () => { unsubscribeTickets(); unsubscribeUsers(); };
   }, [refresh]);
   return { data, error, loading, refresh };
 }

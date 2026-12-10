@@ -16,6 +16,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login(input: LoginInput): Promise<void>;
   logout(): Promise<void>;
+  refreshProfile(): Promise<User>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -30,6 +31,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(nextUser);
     setStatus(nextUser ? "authenticated" : "unauthenticated");
   }, []);
+
+  const refreshProfile = useCallback(async () => {
+    const profile = await authService.me();
+    updateUser(profile);
+    return profile;
+  }, [updateUser]);
 
   useEffect(() => {
     let active = true;
@@ -67,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     finally { updateUser(null); router.replace(APP_ROUTES.login); }
   }, [router, updateUser]);
 
-  const value = useMemo(() => ({ user, role: user?.role ?? null, status, isLoading: status === "loading", isAuthenticated: status === "authenticated", login, logout }), [user, status, login, logout]);
+  const value = useMemo(() => ({ user, role: user?.role ?? null, status, isLoading: status === "loading", isAuthenticated: status === "authenticated", login, logout, refreshProfile }), [user, status, login, logout, refreshProfile]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

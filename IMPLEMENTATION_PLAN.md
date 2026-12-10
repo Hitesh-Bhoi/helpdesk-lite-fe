@@ -119,7 +119,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Shared application shell | Complete | Responsive role sidebar, topbar/profile dropdown, footer |
 | Role dashboards | Complete with documented data limits | Employee, Agent, and Admin dashboards use API-backed statistics; exact unassigned and unsupported closed-ticket counts are unavailable |
 | Ticket management UI | Partial | Employee and Agent flows plus Admin ticket list/assigned/detail/comment/assignment/status views are implemented; Admin user management remains |
-| User administration UI | Missing | Backend Admin list and role update APIs exist; frontend pages do not |
+| User administration UI | Complete with API limits | Admin-only paginated user table and confirmed role updates; backend offers no search, role filter, or sorting |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
 | Automated checks | Not run | Per project instruction; schedule once explicitly requested |
@@ -144,7 +144,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 14. Ticket status management | Role-authorized forward transitions, confirmation, conflict refresh and shared status control | Complete |
 | 15. Admin dashboard | Full user-role totals, ticket/status totals, recent activity and management navigation | Complete; unassigned/closed ticket metrics await backend support |
 | 16. Admin ticket management | Cross-role paginated ticket list, assigned-to-me view, details, comments, self-assignment and status updates | Complete |
-| 17. Admin user management | Paginated user list and role changes | Planned |
+| 17. User management and role management | Admin-only paginated user table and confirmed backend role changes | Complete |
 | 18. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
 | 19. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
 
@@ -160,7 +160,9 @@ The Agent dashboard retrieves total accessible tickets, application-wide status 
 
 The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported. Assignment uses the authenticated Agent identity and the backend's atomic self-assignment endpoint; a 409 causes the frontend to refresh the ticket state.
 
-Admin role totals use the Admin-only user list API and aggregate all paginated records, verifying the unique user count against pagination metadata before displaying role subtotals. The backend does not expose an unassigned-ticket filter or a `closed` status, so those Admin dashboard metrics show unavailable states. Admin ticket list, assigned list, details, comments, self-assignment and status management use the existing Admin-authorized ticket APIs. Admin user management remains planned.
+Admin role totals use the Admin-only user list API and aggregate all paginated records, verifying the unique user count against pagination metadata before displaying role subtotals. The backend does not expose an unassigned-ticket filter or a `closed` status, so those Admin dashboard metrics show unavailable states. Admin ticket list, assigned list, details, comments, self-assignment, status management, user listing and role management use the existing Admin-authorized APIs.
+
+The Admin user page uses the existing paginated list and role-update APIs. The backend does not support user search, role filtering, or sorting, and exposes no user creation, deletion, activation, or deactivation routes. Role changes revalidate the actor's current Admin role and protect the last administrator; self-demotion is allowed when another administrator remains, after which the frontend refreshes the session profile and routes to the user's new dashboard.
 
 ### Phase 2 architecture decisions
 
