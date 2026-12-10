@@ -20,22 +20,28 @@
 - Create responsive navigation and role-aware layouts for Employee, Agent, and Admin.
 - Add shared loading, empty, and error states.
 
-## Phase 4: Employee ticket workflows
+## Phase 4: Reusable base layout — complete
+
+- Add shared responsive sidebar, topbar, profile dropdown, footer, and application layout used by each role dashboard.
+- Centralize role navigation for existing Employee, Agent, and Admin ticket and user workflows.
+- Keep ticket and user management screen implementation for their dedicated phases.
+
+## Phase 5: Employee ticket workflows
 
 - Implement ticket list, search/filter/pagination, ticket creation, detail, comments, and deletion of eligible open tickets.
 
-## Phase 5: Agent ticket workflows
+## Phase 6: Agent ticket workflows
 
 - Implement ticket queue, assignment to self, status transitions, ticket details, and comments.
 
-## Phase 6: Admin workflows
+## Phase 7: Admin workflows
 
 - Implement cross-role ticket views and user list/role management using the existing admin-only endpoints.
 
-## Phase 7: Responsive and accessibility polish
+## Phase 8: Responsive and accessibility polish
 
 - Refine mobile and desktop layouts, keyboard behavior, semantic markup, and accessible feedback states.
 
-## Phase 8: Verification and release readiness
+## Phase 9: Verification and release readiness
 
 - Run the agreed lint, type, test, and build checks; resolve integration issues and document deployment configuration.
