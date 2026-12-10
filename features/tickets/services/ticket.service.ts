@@ -19,8 +19,8 @@ export const ticketService = {
     return response.data;
   },
 
-  async get(ticketId: string) {
-    const response = await apiClient.get<ApiSuccess<{ ticket: Ticket }>>(API_ROUTES.tickets.detail(ticketId));
+  async get(ticketId: string, signal?: AbortSignal) {
+    const response = await apiClient.get<ApiSuccess<{ ticket: Ticket }>>(API_ROUTES.tickets.detail(ticketId), { signal });
     return response.data.data.ticket;
   },
 
@@ -43,8 +43,8 @@ export const ticketService = {
     return response.data.data.ticket;
   },
 
-  async listComments(ticketId: string, query: { page?: number; limit?: number } = {}) {
-    const response = await apiClient.get<PaginatedApiSuccess<TicketComment>>(`${API_ROUTES.tickets.comments(ticketId)}${queryString(query)}`);
+  async listComments(ticketId: string, query: { page?: number; limit?: number } = {}, signal?: AbortSignal) {
+    const response = await apiClient.get<PaginatedApiSuccess<TicketComment>>(`${API_ROUTES.tickets.comments(ticketId)}${queryString(query)}`, { signal });
     return response.data;
   },
 
