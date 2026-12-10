@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { ApiFailure } from "@/lib/types/api";
 
 export interface ApiErrorOptions {
   /** Supplies a safe, action-specific message for an expected 401 (for example, invalid login credentials). */
@@ -13,7 +14,7 @@ export const getApiErrorMessage = (
   fallback = "Something went wrong. Please try again.",
   options: ApiErrorOptions = {},
 ): string => {
-  if (!axios.isAxiosError(error)) return fallback;
+  if (!axios.isAxiosError<ApiFailure>(error)) return fallback;
   const status = error.response?.status;
   if (!error.response) {
     return error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"

@@ -5,8 +5,8 @@ import type { TicketListQuery } from "@/lib/types/requests";
 import { TICKET_STATUSES } from "@/lib/constants/tickets";
 import { USER_ROLES, type UserRole } from "@/lib/constants/roles";
 
-async function ticketPage(query: TicketListQuery) {
-  return ticketService.list(query);
+async function ticketPage(query: TicketListQuery, signal?: AbortSignal) {
+  return ticketService.list(query, signal);
 }
 
 export interface EmployeeDashboardData {
@@ -43,15 +43,19 @@ export interface AdminDashboardData {
 
 const USER_PAGE_SIZE = 100;
 
-async function adminUserRoleTotals() {
-  const firstPage = await userService.list({ page: 1, limit: USER_PAGE_SIZE });
+async function adminUserRoleTotals(signal: AbortSignal) {
+  const firstPage = await userService.list({ page: 1, limit: USER_PAGE_SIZE }, signal);
   const users = [...firstPage.data];
-  for (let page = 2; page <= firstPage.pagination.totalPages; page += 1) {
-    const result = await userService.list({ page, limit: USER_PAGE_SIZE });
-    if (result.pagination.totalRecords !== firstPage.pagination.totalRecords) {
-      return { total: firstPage.pagination.totalRecords, employees: null, agents: null, administrators: null };
+  const pagesPerBatch = 4;
+  for (let startPage = 2; startPage <= firstPage.pagination.totalPages; startPage += pagesPerBatch) {
+    const pageNumbers = Array.from({ length: Math.min(pagesPerBatch, firstPage.pagination.totalPages - startPage + 1) }, (_, index) => startPage + index);
+    const results = await Promise.all(pageNumbers.map((page) => userService.list({ page, limit: USER_PAGE_SIZE }, signal)));
+    for (const result of results) {
+      if (result.pagination.totalRecords !== firstPage.pagination.totalRecords) {
+        return { total: firstPage.pagination.totalRecords, employees: null, agents: null, administrators: null };
+      }
+      users.push(...result.data);
     }
-    users.push(...result.data);
   }
 
   const uniqueUsers = new Set(users.map((user) => user._id));
@@ -64,25 +68,25 @@ async function adminUserRoleTotals() {
 }
 
 export const dashboardService = {
-  async employee(): Promise<EmployeeDashboardData> {
+  async employee(signal: AbortSignal): Promise<EmployeeDashboardData> {
     const [all, open, inProgress, resolved, recent] = await Promise.all([
-      ticketPage({ page: 1, limit: 1 }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }),
-      ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }),
+      ticketPage({ page: 1, limit: 1 }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }, signal),
+      ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }, signal),
     ]);
     return { total: all.pagination.totalRecords, open: open.pagination.totalRecords, inProgress: inProgress.pagination.totalRecords, resolved: resolved.pagination.totalRecords, recent: recent.data };
   },
 
-  async agent(): Promise<AgentDashboardData> {
+  async agent(signal: AbortSignal): Promise<AgentDashboardData> {
     const [all, assigned, open, inProgress, resolved, recent] = await Promise.all([
-      ticketPage({ page: 1, limit: 1 }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }),
-      ticketPage({ page: 1, limit: 5, assignedToMe: true, sortBy: "updatedAt", sortOrder: "desc" }),
+      ticketPage({ page: 1, limit: 1 }, signal),
+      ticketPage({ page: 1, limit: 1, assignedToMe: true }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }, signal),
+      ticketPage({ page: 1, limit: 5, assignedToMe: true, sortBy: "updatedAt", sortOrder: "desc" }, signal),
     ]);
     return {
       total: all.pagination.totalRecords,
@@ -96,10 +100,10 @@ export const dashboardService = {
     };
   },
 
-  async admin(): Promise<AdminDashboardData> {
+  async admin(signal: AbortSignal): Promise<AdminDashboardData> {
     const [users, all, open, inProgress, resolved, recent] = await Promise.all([
-      adminUserRoleTotals(), ticketPage({ page: 1, limit: 1 }), ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }),
-      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }), ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }), ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }),
+      adminUserRoleTotals(signal), ticketPage({ page: 1, limit: 1 }, signal), ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }, signal),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }, signal), ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }, signal), ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }, signal),
     ]);
     return {
       users: users.total,

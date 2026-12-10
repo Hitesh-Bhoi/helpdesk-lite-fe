@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -14,13 +14,23 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileOpen(false);
+      document.getElementById("mobile-sidebar-toggle")?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
   if (!role) return null;
   const title = ROLE_NAVIGATION[role].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.label ?? "Dashboard";
   return <div className="flex min-h-screen overflow-x-clip bg-[#f4f7fb]">
-    <Sidebar role={role} collapsed={collapsed} mobileOpen={mobileOpen} onToggleCollapse={() => setCollapsed((value) => !value)} onCloseMobile={() => setMobileOpen(false)} />
+      <Sidebar role={role} collapsed={collapsed} mobileOpen={mobileOpen} onToggleCollapse={() => setCollapsed((value) => !value)} onCloseMobile={() => setMobileOpen(false)} />
     <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-      <Topbar title={title} onToggleSidebar={() => { if (window.matchMedia("(min-width: 768px)").matches) setCollapsed((value) => !value); else setMobileOpen((value) => !value); }} />
-      <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      <Topbar title={title} mobileOpen={mobileOpen} collapsed={collapsed} onToggleSidebar={() => { if (window.matchMedia("(min-width: 768px)").matches) setCollapsed((value) => !value); else setMobileOpen((value) => !value); }} />
+      <div className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
       <Footer />
     </div>
   </div>;

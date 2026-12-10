@@ -22,11 +22,11 @@ export function SkeletonCards({ count = 4 }: { count?: number }) {
 }
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
-  return <div className={`${panel} py-10 text-center`}><Inbox className="mx-auto text-[#9aa8b8]" size={26} aria-hidden="true" /><h2 className="mt-3 font-semibold text-[#26384e]">{title}</h2>{description && <p className="mt-1 text-sm text-[#65758b]">{description}</p>}{action && <div className="mt-4">{action}</div>}</div>;
+  return <div className={`${panel} py-10 text-center`}><Inbox className="mx-auto text-[#65758b]" size={26} aria-hidden="true" /><h2 className="mt-3 font-semibold text-[#26384e]">{title}</h2>{description && <p className="mt-1 text-sm text-[#65758b]">{description}</p>}{action && <div className="mt-4">{action}</div>}</div>;
 }
 
 export function NoResults({ title = "No results found", description = "Try changing your search or filters.", onClear }: { title?: string; description?: string; onClear?: () => void }) {
-  return <div className={`${panel} py-10 text-center`}><SearchX className="mx-auto text-[#9aa8b8]" size={26} aria-hidden="true" /><h2 className="mt-3 font-semibold text-[#26384e]">{title}</h2><p className="mt-1 text-sm text-[#65758b]">{description}</p>{onClear && <button type="button" onClick={onClear} className="mt-4 text-sm font-semibold text-[#0f766e] hover:underline focus-visible:outline-2 focus-visible:outline-[#0f766e]">Clear filters</button>}</div>;
+  return <div className={`${panel} py-10 text-center`}><SearchX className="mx-auto text-[#65758b]" size={26} aria-hidden="true" /><h2 className="mt-3 font-semibold text-[#26384e]">{title}</h2><p className="mt-1 text-sm text-[#65758b]">{description}</p>{onClear && <button type="button" onClick={onClear} className="mt-4 text-sm font-semibold text-[#0f766e] hover:underline focus-visible:outline-2 focus-visible:outline-[#0f766e]">Clear filters</button>}</div>;
 }
 
 export function ApiErrorState({ message = "The information could not be loaded.", onRetry, title = "Something went wrong" }: { message?: string; onRetry?: () => void; title?: string }) {

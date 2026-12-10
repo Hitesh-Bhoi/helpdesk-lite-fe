@@ -12,20 +12,23 @@ export function ProtectedRoute({ roles, children }: { roles: UserRole[]; childre
   const { user, status } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const role = user?.role ?? null;
+  const allowed = role !== null && roles.includes(role);
   useEffect(() => {
     if (status === "unauthenticated") router.replace(`${APP_ROUTES.login}?next=${encodeURIComponent(pathname)}`);
-    else if (status === "authenticated" && user && !roles.includes(user.role)) router.replace(ROLE_DASHBOARD_ROUTES[user.role]);
-  }, [status, user, roles, pathname, router]);
+    else if (status === "authenticated" && role && !allowed) router.replace(ROLE_DASHBOARD_ROUTES[role]);
+  }, [status, role, allowed, pathname, router]);
   if (status === "loading") return <PageLoading label="Checking your session…" />;
   if (status !== "authenticated" || !user) return <PageLoading label="Taking you to sign in…" />;
-  if (!roles.includes(user.role)) return <AccessDenied message="You’re signed in, but this area is for a different role." href={ROLE_DASHBOARD_ROUTES[user.role]} />;
+  if (!allowed) return <AccessDenied message="You’re signed in, but this area is for a different role." href={ROLE_DASHBOARD_ROUTES[user.role]} />;
   return children;
 }
 
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { user, status } = useAuth();
   const router = useRouter();
-  useEffect(() => { if (status === "authenticated" && user) router.replace(ROLE_DASHBOARD_ROUTES[user.role]); }, [status, user, router]);
+  const role = user?.role;
+  useEffect(() => { if (status === "authenticated" && role) router.replace(ROLE_DASHBOARD_ROUTES[role]); }, [status, role, router]);
   if (status === "loading" || status === "authenticated") return <PageLoading label="Loading your session…" />;
   return children;
 }

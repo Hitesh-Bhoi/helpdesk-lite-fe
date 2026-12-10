@@ -17,6 +17,7 @@ import { getApiErrorMessage } from "@/lib/utils/api-error";
 import type { Ticket } from "@/lib/types/ticket";
 import { notifyTicketDataChanged, onTicketDataChanged } from "@/lib/utils/ticket-events";
 import { ApiErrorState, ComponentLoading, NoResults } from "@/features/shared/components/Feedback";
+import { useDebouncedValue } from "@/features/shared/hooks/useDebouncedValue";
 
 const DEFAULT_LIMIT = 10;
 const PAGE_LIMITS = [10, 25, 50, 100];
@@ -39,6 +40,7 @@ export function TicketQueue({ role = USER_ROLES.AGENT, assignedOnly = false }: {
   const assignedRoute = role === USER_ROLES.ADMIN ? APP_ROUTES.adminAssignedTickets : APP_ROUTES.agentAssignments;
   const roleName = role === USER_ROLES.ADMIN ? "Administrator" : "Agent";
   const [searchText, setSearchText] = useState(query.get("search") ?? "");
+  const debouncedSearch = useDebouncedValue(searchText.trim(), 350);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -59,11 +61,8 @@ export function TicketQueue({ role = USER_ROLES.AGENT, assignedOnly = false }: {
   }, [pathname, queryString, router]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (searchText.trim() !== (query.get("search") ?? "")) updateQuery({ search: searchText.trim() || null });
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [searchText, query, updateQuery]);
+    if (debouncedSearch !== (query.get("search") ?? "")) updateQuery({ search: debouncedSearch || null });
+  }, [debouncedSearch, query, updateQuery]);
 
   useEffect(() => { setSearchText(query.get("search") ?? ""); }, [queryString]);
   useEffect(() => onTicketDataChanged(() => setRetry((value) => value + 1)), []);
@@ -141,8 +140,8 @@ export function TicketQueue({ role = USER_ROLES.AGENT, assignedOnly = false }: {
     <TicketFilters search={searchText} status={status} priority={priority} pageSize={limit} onSearch={setSearchText} onStatus={(value) => updateQuery({ status: value || null })} onPriority={(value) => updateQuery({ priority: value || null })} onPageSize={(value) => updateQuery({ limit: String(value) })} onClear={clearFilters} hasFilters={hasFilters} assignment={assignment} onAssignment={assignedOnly ? undefined : (value) => updateQuery({ assignedToMe: value || null })} />
     {error && <ApiErrorState message={error} onRetry={() => setRetry((value) => value + 1)} title="Ticket queue is unavailable" />}
     <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-sm">
-      <header className="border-b border-[#edf1f5] px-5 py-4"><h2 className="font-semibold text-[#16263b]">{assignment ? "Tickets assigned to me" : "Ticket queue"}</h2><p className="mt-1 text-xs text-[#8291a3]">{loading ? "Loading matching tickets…" : `${total.toLocaleString()} matching ${total === 1 ? "ticket" : "tickets"}`}</p></header>
-      {loading ? <div className="p-10 text-center"><ComponentLoading label="Loading tickets…" className="justify-center" /></div> : error ? <p className="p-10 text-center text-sm text-[#8291a3]">Ticket data is unavailable until the request succeeds.</p> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} audience={role} currentUserId={user?.id} assigningId={assigningId} onAssign={assignToMe} detailHref={(ticket) => `${queueRoute}/${ticket._id}`} /> : hasFilters ? <NoResults title="No tickets match these filters" onClear={clearFilters} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">No tickets are available</p><p className="mt-1 text-sm text-[#8291a3]">Tickets will appear here when they are created.</p></div>}
+      <header className="border-b border-[#edf1f5] px-5 py-4"><h2 className="font-semibold text-[#16263b]">{assignment ? "Tickets assigned to me" : "Ticket queue"}</h2><p className="mt-1 text-xs text-[#65758b]">{loading ? "Loading matching tickets…" : `${total.toLocaleString()} matching ${total === 1 ? "ticket" : "tickets"}`}</p></header>
+      {loading ? <div className="p-10 text-center"><ComponentLoading label="Loading tickets…" className="justify-center" /></div> : error ? <p className="p-10 text-center text-sm text-[#65758b]">Ticket data is unavailable until the request succeeds.</p> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} audience={role} currentUserId={user?.id} assigningId={assigningId} onAssign={assignToMe} detailHref={(ticket) => `${queueRoute}/${ticket._id}`} /> : hasFilters ? <NoResults title="No tickets match these filters" onClear={clearFilters} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#65758b]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">No tickets are available</p><p className="mt-1 text-sm text-[#65758b]">Tickets will appear here when they are created.</p></div>}
       {!loading && !error && total > 0 && <TicketPagination page={page} totalPages={totalPages} totalRecords={total} limit={limit} onPage={(nextPage) => updateQuery({ page: String(nextPage) }, false)} />}
     </section>
   </main>;

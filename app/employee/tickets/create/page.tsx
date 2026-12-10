@@ -60,13 +60,13 @@ function CreateTicketForm() {
     <form onSubmit={submit} noValidate className="space-y-6 rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm sm:p-8">
       <div>
         <label htmlFor="title" className="text-sm font-semibold text-[#26384e]">Subject</label>
-        <input id="title" maxLength={160} placeholder="Briefly describe the issue" aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : "title-hint"} {...register("title")} className={`mt-2 block w-full rounded-xl border px-4 py-3 text-sm text-[#16263b] outline-none placeholder:text-[#9aa8b8] focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10 ${errors.title ? "border-[#c2413b]" : "border-[#dce4ee]"}`} />
-        {errors.title ? <p id="title-error" className="mt-1.5 text-xs text-[#b42318]">{errors.title.message}</p> : <p id="title-hint" className="mt-1.5 text-xs text-[#8291a3]">Use 3–160 characters.</p>}
+        <input id="title" maxLength={160} placeholder="Briefly describe the issue" aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : "title-hint"} {...register("title")} className={`mt-2 block w-full rounded-xl border px-4 py-3 text-sm text-[#16263b] outline-none placeholder:text-[#65758b] focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10 ${errors.title ? "border-[#c2413b]" : "border-[#dce4ee]"}`} />
+        {errors.title ? <p id="title-error" className="mt-1.5 text-xs text-[#b42318]">{errors.title.message}</p> : <p id="title-hint" className="mt-1.5 text-xs text-[#65758b]">Use 3–160 characters.</p>}
       </div>
       <div>
         <label htmlFor="description" className="text-sm font-semibold text-[#26384e]">Description</label>
-        <textarea id="description" rows={7} maxLength={5000} placeholder="Include any details that will help us understand the request" aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? "description-error" : "description-hint"} {...register("description")} className={`mt-2 block w-full resize-y rounded-xl border px-4 py-3 text-sm text-[#16263b] outline-none placeholder:text-[#9aa8b8] focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10 ${errors.description ? "border-[#c2413b]" : "border-[#dce4ee]"}`} />
-        {errors.description ? <p id="description-error" className="mt-1.5 text-xs text-[#b42318]">{errors.description.message}</p> : <p id="description-hint" className="mt-1.5 text-xs text-[#8291a3]">Maximum 5,000 characters.</p>}
+        <textarea id="description" rows={7} maxLength={5000} placeholder="Include any details that will help us understand the request" aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? "description-error" : "description-hint"} {...register("description")} className={`mt-2 block w-full resize-y rounded-xl border px-4 py-3 text-sm text-[#16263b] outline-none placeholder:text-[#65758b] focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10 ${errors.description ? "border-[#c2413b]" : "border-[#dce4ee]"}`} />
+        {errors.description ? <p id="description-error" className="mt-1.5 text-xs text-[#b42318]">{errors.description.message}</p> : <p id="description-hint" className="mt-1.5 text-xs text-[#65758b]">Maximum 5,000 characters.</p>}
       </div>
       <div>
         <label htmlFor="priority" className="text-sm font-semibold text-[#26384e]">Priority</label>

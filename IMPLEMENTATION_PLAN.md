@@ -121,6 +121,8 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Ticket management UI | Partial | Employee and Agent flows plus Admin ticket list/assigned/detail/comment/assignment/status views are implemented; Admin user management remains |
 | User administration UI | Complete with API limits | Admin-only paginated user table and confirmed role updates; backend offers no search, role filter, or sorting |
 | Global error handling and fallback UI | Complete | Safe HTTP error mapping, reusable feedback states, route error boundaries, not-found and explicit access-denied UI |
+| Responsive and accessibility polish | Complete from static review | Improved shell semantics, keyboard access, dialog focus handling, focus visibility and muted-text contrast; approved visual references are absent |
+| Code quality, performance and security review | Complete from static review | Added same-origin mutation checks, abortable dashboard requests, race protection, request ID validation, shared role labels and reduced duplicate search logic |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
 | Automated checks | Not run | Per project instruction; schedule once explicitly requested |
@@ -148,8 +150,9 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 17. User management and role management | Admin-only paginated user table and confirmed backend role changes | Complete |
 | 18. User profile and account experience | Shared profile dropdown, initials fallback, logout and supported account capabilities | Complete; backend provides read-only profiles |
 | 19. Global error handling and fallback UI | Safe HTTP status mapping, reusable loading/empty/error states, route error boundaries, not-found and access-denied fallbacks | Complete |
-| 20. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
-| 21. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
+| 20. Responsive UI and accessibility | Static review of responsive layouts, semantics, keyboard access, focus visibility and contrast | Complete; approved designs unavailable for direct comparison |
+| 21. Code quality, performance and security | Static frontend review; remove avoidable duplication; harden session, CSRF and request lifecycle behavior | Complete; no test/build/lint/verification commands run |
+| 22. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
 
 ## 7. API dependencies and known limits
 

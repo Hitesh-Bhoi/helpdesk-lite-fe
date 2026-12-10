@@ -19,6 +19,7 @@ import { getApiErrorMessage } from "@/lib/utils/api-error";
 import type { Ticket } from "@/lib/types/ticket";
 import { notifyTicketDataChanged } from "@/lib/utils/ticket-events";
 import { ApiErrorState, ComponentLoading, NoResults } from "@/features/shared/components/Feedback";
+import { useDebouncedValue } from "@/features/shared/hooks/useDebouncedValue";
 
 const PAGE_SIZE_DEFAULT = 10;
 
@@ -40,6 +41,7 @@ function MyTicketsContent() {
   const sortBy = query.get("sortBy") === "updatedAt" ? "updatedAt" : "createdAt";
   const sortOrder = query.get("sortOrder") === "asc" ? "asc" : "desc";
   const [searchText, setSearchText] = useState(query.get("search") ?? "");
+  const debouncedSearch = useDebouncedValue(searchText.trim(), 350);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -64,11 +66,8 @@ function MyTicketsContent() {
   }, [pathname, queryString, router]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (searchText.trim() !== (query.get("search") ?? "")) updateQuery({ search: searchText.trim() || null });
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [searchText, query, updateQuery]);
+    if (debouncedSearch !== (query.get("search") ?? "")) updateQuery({ search: debouncedSearch || null });
+  }, [debouncedSearch, query, updateQuery]);
 
   useEffect(() => {
     setSearchText(query.get("search") ?? "");
@@ -127,8 +126,8 @@ function MyTicketsContent() {
     <TicketFilters search={searchText} status={status} priority={priority} pageSize={limit} onSearch={setSearchText} onStatus={(value) => updateQuery({ status: value || null })} onPriority={(value) => updateQuery({ priority: value || null })} onPageSize={(value) => updateQuery({ limit: String(value) })} onClear={() => { setSearchText(""); updateQuery({ search: null, status: null, priority: null, page: null, sortBy: null, sortOrder: null }); }} hasFilters={hasFilters} />
     {error && <ApiErrorState message={error} onRetry={() => setRetry((value) => value + 1)} title="Your tickets are unavailable" />}
     <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-[#edf1f5] px-5 py-4"><div><h2 className="font-semibold text-[#16263b]">Ticket list</h2><p className="mt-1 text-xs text-[#8291a3]">{loading ? "Loading matching tickets…" : `${totalRecords.toLocaleString()} matching ${totalRecords === 1 ? "ticket" : "tickets"}`}</p></div></div>
-      {loading ? <div className="p-10 text-center"><ComponentLoading label="Loading your tickets…" className="justify-center" /></div> : error ? <div className="p-10 text-center text-sm text-[#8291a3]">Ticket list is unavailable until the request succeeds.</div> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} onDelete={deleteTicket} deletingId={deletingId} /> : hasFilters ? <NoResults title="No tickets match these filters" onClear={() => { setSearchText(""); updateQuery({ search: null, status: null, priority: null, page: null, sortBy: null, sortOrder: null }); }} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">You haven’t created any tickets yet</p><p className="mt-1 text-sm text-[#8291a3]">Create a ticket to get help from your support team.</p><Link href={APP_ROUTES.employeeCreateTicket} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0f766e] px-4 text-sm font-semibold text-white"><Plus size={16} />Create ticket</Link></div>}
+      <div className="flex items-center justify-between border-b border-[#edf1f5] px-5 py-4"><div><h2 className="font-semibold text-[#16263b]">Ticket list</h2><p className="mt-1 text-xs text-[#65758b]">{loading ? "Loading matching tickets…" : `${totalRecords.toLocaleString()} matching ${totalRecords === 1 ? "ticket" : "tickets"}`}</p></div></div>
+      {loading ? <div className="p-10 text-center"><ComponentLoading label="Loading your tickets…" className="justify-center" /></div> : error ? <div className="p-10 text-center text-sm text-[#65758b]">Ticket list is unavailable until the request succeeds.</div> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} onDelete={deleteTicket} deletingId={deletingId} /> : hasFilters ? <NoResults title="No tickets match these filters" onClear={() => { setSearchText(""); updateQuery({ search: null, status: null, priority: null, page: null, sortBy: null, sortOrder: null }); }} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#65758b]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">You haven’t created any tickets yet</p><p className="mt-1 text-sm text-[#65758b]">Create a ticket to get help from your support team.</p><Link href={APP_ROUTES.employeeCreateTicket} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0f766e] px-4 text-sm font-semibold text-white"><Plus size={16} />Create ticket</Link></div>}
       {!loading && !error && totalRecords > 0 && <TicketPagination page={page} totalPages={totalPages} totalRecords={totalRecords} limit={limit} onPage={(nextPage) => updateQuery({ page: String(nextPage) }, false)} />}
     </section>
     {deletingId && <p role="status" className="sr-only">Deleting ticket…</p>}

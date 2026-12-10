@@ -14,7 +14,7 @@ interface FormFieldProps {
   onChange: (value: string) => void;
 }
 
-const inputClass = (hasError: boolean) => `mt-2 block w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#16263b] outline-none transition placeholder:text-[#9aa8b8] focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10 ${hasError ? "border-[#c2413b]" : "border-[#dce4ee]"}`;
+const inputClass = (hasError: boolean) => `mt-2 block w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#16263b] outline-none transition placeholder:text-[#65758b] focus:border-[#0f766e] focus:ring-4 focus:ring-[#0f766e]/10 ${hasError ? "border-[#c2413b]" : "border-[#dce4ee]"}`;
 
 export function FormField({ id, label, type = "text", autoComplete, placeholder, value, error, onChange }: FormFieldProps) {
   return (
