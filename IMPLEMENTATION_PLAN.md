@@ -118,11 +118,12 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Auth lifecycle and route guards | Complete | HttpOnly cookie proxy, profile restoration, role redirects, 401/403 handling |
 | Shared application shell | Complete | Responsive role sidebar, topbar/profile dropdown, footer |
 | Role dashboards | Complete with documented data limits | Employee, Agent, and Admin dashboards use API-backed statistics; exact unassigned and unsupported closed-ticket counts are unavailable |
-| Ticket management UI | Partial | Employee and Agent flows plus Admin ticket list/assigned/detail/comment/assignment/status views are implemented; Admin user management remains |
+| Ticket management UI | Complete within backend capabilities | Employee, Agent, and Admin list, assigned-to-me, detail, comment, assignment, status, and supported deletion flows are implemented; unsupported filters and data are documented below |
 | User administration UI | Complete with API limits | Admin-only paginated user table and confirmed role updates; backend offers no search, role filter, or sorting |
 | Global error handling and fallback UI | Complete | Safe HTTP error mapping, reusable feedback states, route error boundaries, not-found and explicit access-denied UI |
 | Responsive and accessibility polish | Complete from static review | Improved shell semantics, keyboard access, dialog focus handling, focus visibility and muted-text contrast; approved visual references are absent |
 | Code quality, performance and security review | Complete from static review | Added same-origin mutation checks, abortable dashboard requests, race protection, request ID validation, shared role labels and reduced duplicate search logic |
+| Project and API documentation | Complete | README, endpoint-level API integration reference, implementation status, and safe environment example are maintained from the inspected frontend/backend code |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
 | Automated checks | Not run | Per project instruction; schedule once explicitly requested |
@@ -152,19 +153,27 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 19. Global error handling and fallback UI | Safe HTTP status mapping, reusable loading/empty/error states, route error boundaries, not-found and access-denied fallbacks | Complete |
 | 20. Responsive UI and accessibility | Static review of responsive layouts, semantics, keyboard access, focus visibility and contrast | Complete; approved designs unavailable for direct comparison |
 | 21. Code quality, performance and security | Static frontend review; remove avoidable duplication; harden session, CSRF and request lifecycle behavior | Complete; no test/build/lint/verification commands run |
-| 22. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
+| 22. Project documentation and API documentation | README, endpoint contracts, phase status, backend dependencies, limitations, and safe environment example | Complete |
+| 23. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Pending; no verification commands run |
 
 ## 7. API dependencies and known limits
 
+### Completed, partial, and pending work
+
+- **Completed:** Phases 1–21, including frontend foundation, authentication, shared layout, role dashboards, Employee ticket flows, Agent ticket flows, Admin ticket and user management, profile dropdown, fallback UI, responsive/accessibility review, and static security/code-quality review.
+- **Completed:** Phase 22 documentation. The API reference below and `API_INTEGRATION.md` describe only endpoints and functionality found in the current code.
+- **Partially completed:** Dashboard metrics cannot show exact unassigned ticket totals; the backend has no null-assignee query or aggregate endpoint. Approved-design comparison is also incomplete because no design reference is present.
+- **Pending:** Phase 23 verification and release readiness. Lint, tests, builds, and browser verification have not been run, as instructed.
+
 Current dashboard cards can use the existing paginated endpoints and their `totalRecords` metadata; no dedicated dashboard-statistics endpoint is required. Dashboard loads make several filtered list requests in parallel, so a dedicated aggregate endpoint could reduce request count later but is not currently required.
 
-The listed ticket and user workflows have backend endpoints. The Agent dashboard's unassigned count needs a backend null-assignee filter or aggregate endpoint. The backend has no logout/revocation endpoint, no token refresh endpoint, and no profile update endpoint. Consequently logout is client-cookie clearing, expired JWTs require a fresh login, and profile editing is out of scope unless backend capabilities are added.
+The listed ticket and user workflows have backend endpoints. Missing backend dependencies for additional functionality are: an unassigned-ticket filter or aggregate endpoint for exact queue counts; profile, password, and avatar update endpoints; token refresh and logout/revocation endpoints; and any future category, attachment, assignment-to-another-agent, or closed-status support. The backend has no logout/revocation endpoint, no token refresh endpoint, and no profile update endpoint. Consequently logout is client-cookie clearing, expired JWTs require a fresh login, and profile editing is unavailable.
 
 The ticket list and detail endpoints return requester/assignee ObjectIds without populated user profiles, so the UI uses ID fallbacks instead of names. The ticket API supports title text search, status, priority, `createdAt`/`updatedAt` sorting, and page/limit; it does not support categories. Attachments are not present in the backend ticket model or API response.
 
 The Agent dashboard retrieves total accessible tickets, application-wide status counts, and current-Agent assignments from existing pagination metadata and `assignedToMe=true`. The backend has no `assignee is null` filter or aggregate endpoint, so the exact unassigned count is unavailable. The Agent list and details routes are implemented against the existing accessible ticket APIs.
 
-The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported. Assignment uses the authenticated Agent identity and the backend's atomic self-assignment endpoint; a 409 causes the frontend to refresh the ticket state.
+The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported. Assignment uses the authenticated Agent/Admin identity and the backend's atomic self-assignment endpoint; a 409 causes the frontend to refresh the ticket state. These are unsupported API capabilities, not implemented frontend features.
 
 Admin role totals use the Admin-only user list API and aggregate all paginated records, verifying the unique user count against pagination metadata before displaying role subtotals. The backend does not expose an unassigned-ticket filter or a `closed` status, so those Admin dashboard metrics show unavailable states. Admin ticket list, assigned list, details, comments, self-assignment, status management, user listing and role management use the existing Admin-authorized APIs.
 
