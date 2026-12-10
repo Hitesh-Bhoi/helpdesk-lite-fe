@@ -1,25 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { AlertCircle, ClipboardList, Clock3, CheckCircle2, CircleDot, Users, Ticket } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { dashboardService, type AdminDashboardData, type AgentDashboardData, type EmployeeDashboardData } from "@/features/dashboard/services/dashboard.service";
-import { getApiErrorMessage } from "@/lib/utils/api-error";
+import { dashboardService } from "@/features/dashboard/services/dashboard.service";
+import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import type { Ticket as TicketModel } from "@/lib/types/ticket";
-
-type DashboardData = EmployeeDashboardData | AgentDashboardData | AdminDashboardData;
-
-function useDashboard<T extends DashboardData>(load: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const refresh = useCallback(() => {
-    setLoading(true); setError("");
-    void load().then(setData).catch((reason: unknown) => setError(getApiErrorMessage(reason, "Dashboard data is unavailable right now."))).finally(() => setLoading(false));
-  }, [load]);
-  useEffect(() => { refresh(); }, [refresh]);
-  return { data, error, loading, refresh };
-}
 
 function MetricCard({ label, value, icon: Icon, tone }: { label: string; value: number | null; icon: LucideIcon; tone: string }) {
   return <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm sm:p-6">

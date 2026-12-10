@@ -1,7 +1,7 @@
 import type { UserRole } from "@/lib/constants/roles";
+import type { TicketPriority, TicketStatus } from "@/lib/constants/tickets";
 
-export type TicketStatus = "open" | "in_progress" | "resolved";
-export type TicketPriority = "low" | "medium" | "high";
+export type { TicketPriority, TicketStatus } from "@/lib/constants/tickets";
 
 export interface Ticket {
   _id: string;

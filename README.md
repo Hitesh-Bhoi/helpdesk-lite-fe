@@ -27,7 +27,7 @@ Run the backend separately from `../server` after configuring its required datab
 
 | Variable | Purpose | Example |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Backend API base URL used by Next.js route handlers to reach the API | `http://localhost:5000/api` |
+| `BACKEND_API_URL` | Private backend API base URL used by Next.js route handlers to reach the API | `http://localhost:5000/api` |
 
 Set the production API origin before deploying. The value must include the API path prefix used by the backend.
 
@@ -39,12 +39,14 @@ app/                         Next.js routes and same-origin API route handlers
   api/session/[action]/      Login, signup, profile, and local logout handlers
 features/
   auth/                      Auth context, forms, schemas, and role guards
-  dashboard/                 Role dashboard data services and shared panels
+  dashboard/                 Role dashboard hooks, data services, and shared panels
   layout/                    Shared application shell and role navigation
+  tickets/                   Reusable ticket/comment API service and schemas
+  users/                     Reusable user API service and schemas
 lib/
-  api/                       Axios clients for backend and session calls
-  constants/                 Role and route constants
-  types/                     API, user, ticket, and comment types
+  api/                       Central Axios clients for proxied API and session calls
+  constants/                 Role, route, ticket status, and priority constants
+  types/                     API, auth, request, user, ticket, and comment contracts
   utils/                     Shared API error handling
 public/                      Static assets
 ```

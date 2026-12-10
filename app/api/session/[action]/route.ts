@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const TOKEN_COOKIE = "helpdesk_session";
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const API_BASE = (process.env.BACKEND_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
 
 type Context = { params: Promise<{ action: string }> };
 

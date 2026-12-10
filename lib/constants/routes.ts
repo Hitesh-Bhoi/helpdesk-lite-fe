@@ -15,6 +15,14 @@ export const API_ROUTES = {
     collection: "/users",
     role: (userId: string) => `/users/${userId}/role`,
   },
+  health: "/health",
+} as const;
+
+export const SESSION_ROUTES = {
+  signup: "/signup",
+  login: "/login",
+  me: "/me",
+  logout: "/logout",
 } as const;
 
 export const APP_ROUTES = {

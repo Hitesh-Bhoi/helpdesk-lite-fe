@@ -9,6 +9,11 @@ export interface ApiFailure {
   message: string;
 }
 
+export interface ApiMessageSuccess {
+  success: true;
+  message: string;
+}
+
 export interface PaginationMetadata {
   page: number;
   limit: number;

@@ -1,0 +1,55 @@
+import { apiClient } from "@/lib/api/client";
+import { API_ROUTES } from "@/lib/constants/routes";
+import type { ApiSuccess, PaginatedApiSuccess } from "@/lib/types/api";
+import type { Ticket, TicketComment } from "@/lib/types/ticket";
+import type { CreateCommentInput, CreateTicketInput, TicketListQuery, UpdateTicketStatusInput } from "@/lib/types/requests";
+
+const queryString = (query: Record<string, string | number | boolean | undefined>) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) params.set(key, String(value));
+  }
+  const serialized = params.toString();
+  return serialized ? `?${serialized}` : "";
+};
+
+export const ticketService = {
+  async list(query: TicketListQuery = {}) {
+    const response = await apiClient.get<PaginatedApiSuccess<Ticket>>(`${API_ROUTES.tickets.collection}${queryString(query)}`);
+    return response.data;
+  },
+
+  async get(ticketId: string) {
+    const response = await apiClient.get<ApiSuccess<{ ticket: Ticket }>>(API_ROUTES.tickets.detail(ticketId));
+    return response.data.data.ticket;
+  },
+
+  async create(input: CreateTicketInput) {
+    const response = await apiClient.post<ApiSuccess<{ ticket: Ticket }>>(API_ROUTES.tickets.collection, input);
+    return response.data.data.ticket;
+  },
+
+  async delete(ticketId: string) {
+    await apiClient.delete(API_ROUTES.tickets.detail(ticketId));
+  },
+
+  async assignToSelf(ticketId: string) {
+    const response = await apiClient.patch<ApiSuccess<{ ticket: Ticket }>>(API_ROUTES.tickets.assign(ticketId), {});
+    return response.data.data.ticket;
+  },
+
+  async updateStatus(ticketId: string, input: UpdateTicketStatusInput) {
+    const response = await apiClient.patch<ApiSuccess<{ ticket: Ticket }>>(API_ROUTES.tickets.status(ticketId), input);
+    return response.data.data.ticket;
+  },
+
+  async listComments(ticketId: string, query: { page?: number; limit?: number } = {}) {
+    const response = await apiClient.get<PaginatedApiSuccess<TicketComment>>(`${API_ROUTES.tickets.comments(ticketId)}${queryString(query)}`);
+    return response.data;
+  },
+
+  async addComment(ticketId: string, input: CreateCommentInput) {
+    const response = await apiClient.post<ApiSuccess<{ comment: TicketComment }>>(API_ROUTES.tickets.comments(ticketId), input);
+    return response.data.data.comment;
+  },
+};

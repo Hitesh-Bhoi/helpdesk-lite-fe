@@ -2,7 +2,15 @@ import axios from "axios";
 
 export const apiClient = axios.create({
   baseURL: "/api/backend",
-  headers: { "Content-Type": "application/json" },
+  withCredentials: true,
+  timeout: 15_000,
+  headers: { Accept: "application/json", "Content-Type": "application/json" },
+});
+
+apiClient.interceptors.request.use((config) => {
+  // The browser sends the same-origin HttpOnly session cookie; the server proxy adds the Bearer token.
+  config.withCredentials = true;
+  return config;
 });
 
 apiClient.interceptors.response.use((response) => response, (error: unknown) => {

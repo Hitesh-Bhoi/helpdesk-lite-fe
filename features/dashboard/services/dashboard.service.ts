@@ -1,20 +1,16 @@
-import { apiClient } from "@/lib/api/client";
-import { API_ROUTES } from "@/lib/constants/routes";
-import type { PaginatedApiSuccess } from "@/lib/types/api";
-import type { Ticket, TicketStatus } from "@/lib/types/ticket";
+import { ticketService } from "@/features/tickets/services/ticket.service";
+import { userService } from "@/features/users/services/user.service";
+import type { Ticket } from "@/lib/types/ticket";
+import type { TicketListQuery } from "@/lib/types/requests";
+import { TICKET_STATUSES } from "@/lib/constants/tickets";
 
-interface TicketQuery { page?: number; limit?: number; status?: TicketStatus; assignedToMe?: boolean; sortBy?: "createdAt" | "updatedAt"; sortOrder?: "asc" | "desc" }
-
-async function ticketPage(query: TicketQuery) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
-  const response = await apiClient.get<PaginatedApiSuccess<Ticket>>(`${API_ROUTES.tickets.collection}?${params.toString()}`);
-  return response.data;
+async function ticketPage(query: TicketListQuery) {
+  return ticketService.list(query);
 }
 
 async function userPage() {
-  const response = await apiClient.get<PaginatedApiSuccess<{ _id: string }>>(`${API_ROUTES.users.collection}?page=1&limit=1`);
-  return response.data.pagination;
+  const response = await userService.list({ page: 1, limit: 1 });
+  return response.pagination;
 }
 
 export interface EmployeeDashboardData {
@@ -45,9 +41,9 @@ export const dashboardService = {
   async employee(): Promise<EmployeeDashboardData> {
     const [all, open, inProgress, resolved, recent] = await Promise.all([
       ticketPage({ page: 1, limit: 1 }),
-      ticketPage({ page: 1, limit: 1, status: "open" }),
-      ticketPage({ page: 1, limit: 1, status: "in_progress" }),
-      ticketPage({ page: 1, limit: 1, status: "resolved" }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.IN_PROGRESS }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }),
       ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }),
     ]);
     return { total: all.pagination.totalRecords, open: open.pagination.totalRecords, inProgress: inProgress.pagination.totalRecords, resolved: resolved.pagination.totalRecords, recent: recent.data };
@@ -56,9 +52,9 @@ export const dashboardService = {
   async agent(): Promise<AgentDashboardData> {
     const [assigned, pending, inProgress, resolved, recent] = await Promise.all([
       ticketPage({ page: 1, limit: 1, assignedToMe: true }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: "open" }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: "in_progress" }),
-      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: "resolved" }),
+      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: TICKET_STATUSES.OPEN }),
+      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: TICKET_STATUSES.IN_PROGRESS }),
+      ticketPage({ page: 1, limit: 1, assignedToMe: true, status: TICKET_STATUSES.RESOLVED }),
       ticketPage({ page: 1, limit: 5, assignedToMe: true, sortBy: "updatedAt", sortOrder: "desc" }),
     ]);
     return { assigned: assigned.pagination.totalRecords, pending: pending.pagination.totalRecords, inProgress: inProgress.pagination.totalRecords, resolved: resolved.pagination.totalRecords, recent: recent.data };
@@ -66,8 +62,8 @@ export const dashboardService = {
 
   async admin(): Promise<AdminDashboardData> {
     const [users, all, open, resolved, recent] = await Promise.all([
-      userPage(), ticketPage({ page: 1, limit: 1 }), ticketPage({ page: 1, limit: 1, status: "open" }),
-      ticketPage({ page: 1, limit: 1, status: "resolved" }), ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }),
+      userPage(), ticketPage({ page: 1, limit: 1 }), ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.OPEN }),
+      ticketPage({ page: 1, limit: 1, status: TICKET_STATUSES.RESOLVED }), ticketPage({ page: 1, limit: 5, sortBy: "updatedAt", sortOrder: "desc" }),
     ]);
     return { users: users.totalRecords, tickets: all.pagination.totalRecords, open: open.pagination.totalRecords, resolved: resolved.pagination.totalRecords, recent: recent.data };
   },
