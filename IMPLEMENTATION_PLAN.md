@@ -118,7 +118,7 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | Auth lifecycle and route guards | Complete | HttpOnly cookie proxy, profile restoration, role redirects, 401/403 handling |
 | Shared application shell | Complete | Responsive role sidebar, topbar/profile dropdown, footer |
 | Role dashboards | Partial | Employee, Agent, and Admin dashboards use API-backed statistics; Agent unassigned count is unavailable without API support |
-| Ticket management UI | Partial | Employee ticket flows and Agent all-ticket listing/details/comments are implemented; Agent assignment/status actions and Admin ticket views remain |
+| Ticket management UI | Partial | Employee ticket flows and Agent all-ticket/assigned listings, details, comments and self-assignment are implemented; Agent status actions and Admin ticket views remain |
 | User administration UI | Missing | Backend Admin list and role update APIs exist; frontend pages do not |
 | Landing/home page | Starter placeholder | Root page has not been replaced |
 | Approved design comparison | Not possible from repository | No design URL or mockup was found |
@@ -140,10 +140,11 @@ Frontend permissions use the profile role returned by `/auth/me`, never a role s
 | 10. Employee ticket deletion | Confirmed deletion of own open tickets from list/details, backend error handling, list and dashboard refresh | Complete |
 | 11. Agent dashboard | Application-wide queue totals, Agent assignment totals, recent assigned tickets and navigation actions | Complete; unassigned count awaits API support |
 | 12. Agent All Tickets | Agent queue search, status/priority/assignment filters, sorting, pagination, details and comments | Complete |
-| 13. Agent ticket actions | Assignment to self and allowed status transitions | Planned |
-| 14. Admin workflows | Cross-role ticket view, paginated user list, role changes | Planned |
-| 15. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
-| 16. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
+| 13. Ticket self-assignment and Assigned to Me | Backend-enforced self-assignment, conflict refresh, Agent-assigned listing | Complete |
+| 14. Agent ticket status actions | Allowed status transitions | Planned |
+| 15. Admin workflows | Cross-role ticket view, paginated user list, role changes | Planned |
+| 16. Design alignment and accessibility polish | Compare against approved design once supplied; responsive/accessibility pass | Planned |
+| 17. Verification and release readiness | Agreed static checks, tests/build, deployment configuration and handoff | Planned; not run |
 
 ## 7. API dependencies and known limits
 
@@ -155,7 +156,7 @@ The ticket list and detail endpoints return requester/assignee ObjectIds without
 
 The Agent dashboard retrieves total accessible tickets, application-wide status counts, and current-Agent assignments from existing pagination metadata and `assignedToMe=true`. The backend has no `assignee is null` filter or aggregate endpoint, so the exact unassigned count is unavailable. The Agent list and details routes are implemented against the existing accessible ticket APIs.
 
-The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported.
+The Agent ticket list and detail endpoints return requester and assignee IDs without populated profiles. The shared table therefore displays ID-based labels until the API includes user names. Assignment filtering supports `assignedToMe=true`; the API cannot filter for tickets assigned to another agent or for unassigned tickets. Category filtering is not supported. Assignment uses the authenticated Agent identity and the backend's atomic self-assignment endpoint; a 409 causes the frontend to refresh the ticket state.
 
 ### Phase 2 architecture decisions
 

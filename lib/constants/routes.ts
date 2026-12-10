@@ -34,7 +34,7 @@ export const APP_ROUTES = {
   employeeCreateTicket: "/employee/tickets/create",
   agentDashboard: "/agent/dashboard",
   agentTickets: "/agent/tickets",
-  agentAssignments: "/agent/tickets?assignedToMe=true",
+  agentAssignments: "/agent/tickets/assigned",
   adminDashboard: "/admin/dashboard",
 } as const;
 
