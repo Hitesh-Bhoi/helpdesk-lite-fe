@@ -14,8 +14,8 @@ const queryString = (query: Record<string, string | number | boolean | undefined
 };
 
 export const ticketService = {
-  async list(query: TicketListQuery = {}) {
-    const response = await apiClient.get<PaginatedApiSuccess<Ticket>>(`${API_ROUTES.tickets.collection}${queryString(query)}`);
+  async list(query: TicketListQuery = {}, signal?: AbortSignal) {
+    const response = await apiClient.get<PaginatedApiSuccess<Ticket>>(`${API_ROUTES.tickets.collection}${queryString(query)}`, { signal });
     return response.data;
   },
 

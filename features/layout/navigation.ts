@@ -8,8 +8,8 @@ export interface NavigationItem { label: string; href: string; icon: LucideIcon;
 export const ROLE_NAVIGATION: Record<UserRole, NavigationItem[]> = {
   employee: [
     { label: "Dashboard", href: APP_ROUTES.employeeDashboard, icon: LayoutDashboard, available: true },
-    { label: "My Tickets", href: "/employee/tickets", icon: ClipboardList, available: false },
-    { label: "Create Ticket", href: "/employee/tickets/new", icon: Plus, available: false },
+    { label: "My Tickets", href: APP_ROUTES.employeeTickets, icon: ClipboardList, available: true },
+    { label: "Create Ticket", href: APP_ROUTES.employeeCreateTicket, icon: Plus, available: true },
   ],
   agent: [
     { label: "Dashboard", href: APP_ROUTES.agentDashboard, icon: LayoutDashboard, available: true },

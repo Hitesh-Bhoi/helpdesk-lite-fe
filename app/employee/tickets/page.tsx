@@ -1,0 +1,119 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Plus, AlertCircle, Ticket as TicketIcon } from "lucide-react";
+import { AppLayout } from "@/features/layout/components/AppLayout";
+import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import { TicketFilters } from "@/features/tickets/components/TicketFilters";
+import { TicketPagination } from "@/features/tickets/components/TicketPagination";
+import { TicketTable } from "@/features/tickets/components/TicketTable";
+import { ticketService } from "@/features/tickets/services/ticket.service";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { USER_ROLES } from "@/lib/constants/roles";
+import { APP_ROUTES } from "@/lib/constants/routes";
+import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/constants/tickets";
+import { getApiErrorMessage } from "@/lib/utils/api-error";
+import type { Ticket } from "@/lib/types/ticket";
+
+const PAGE_SIZE_DEFAULT = 10;
+
+export default function MyTicketsPage() {
+  return <ProtectedRoute roles={[USER_ROLES.EMPLOYEE]}><AppLayout><MyTicketsContent /></AppLayout></ProtectedRoute>;
+}
+
+function MyTicketsContent() {
+  const { user } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
+  const query = useMemo(() => new URLSearchParams(queryString), [queryString]);
+  const page = Math.max(1, Number(query.get("page")) || 1);
+  const limit = [10, 25, 50, 100].includes(Number(query.get("limit"))) ? Number(query.get("limit")) : PAGE_SIZE_DEFAULT;
+  const status = query.get("status") ?? "";
+  const priority = query.get("priority") ?? "";
+  const sortBy = query.get("sortBy") === "updatedAt" ? "updatedAt" : "createdAt";
+  const sortOrder = query.get("sortOrder") === "asc" ? "asc" : "desc";
+  const [searchText, setSearchText] = useState(query.get("search") ?? "");
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [deletingId, setDeletingId] = useState("");
+  const sequence = useRef(0);
+
+  const updateQuery = useCallback((updates: Record<string, string | null>, resetPage = true) => {
+    const next = new URLSearchParams(queryString);
+    for (const [key, value] of Object.entries(updates)) value ? next.set(key, value) : next.delete(key);
+    if (resetPage) next.delete("page");
+    const serialized = next.toString();
+    router.replace(serialized ? `${pathname}?${serialized}` : pathname, { scroll: false });
+  }, [pathname, queryString, router]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (searchText.trim() !== (query.get("search") ?? "")) updateQuery({ search: searchText.trim() || null });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [searchText, query, updateQuery]);
+
+  useEffect(() => {
+    setSearchText(query.get("search") ?? "");
+  }, [queryString]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const requestId = ++sequence.current;
+    setLoading(true);
+    setError("");
+    const validStatus = Object.values(TICKET_STATUSES).includes(status as typeof TICKET_STATUSES[keyof typeof TICKET_STATUSES]);
+    const validPriority = Object.values(TICKET_PRIORITIES).includes(priority as typeof TICKET_PRIORITIES[keyof typeof TICKET_PRIORITIES]);
+    void ticketService.list({ page, limit, search: query.get("search") || undefined, status: validStatus ? status as Ticket["status"] : undefined, priority: validPriority ? priority as Ticket["priority"] : undefined, sortBy, sortOrder }, controller.signal)
+      .then((result) => {
+        if (requestId !== sequence.current) return;
+        setTickets(result.data);
+        setTotalRecords(result.pagination.totalRecords);
+        setTotalPages(result.pagination.totalPages);
+      })
+      .catch((reason: unknown) => {
+        if (controller.signal.aborted || requestId !== sequence.current) return;
+        setError(getApiErrorMessage(reason, "Your tickets could not be loaded."));
+      })
+      .finally(() => { if (!controller.signal.aborted && requestId === sequence.current) setLoading(false); });
+    return () => controller.abort();
+  }, [queryString, query, page, limit, status, priority, sortBy, sortOrder, retry]);
+
+  const deleteTicket = async (ticket: Ticket) => {
+    if (!window.confirm(`Delete “${ticket.title}”? This action cannot be undone.`)) return;
+    setDeletingId(ticket._id);
+    setError("");
+    try {
+      await ticketService.delete(ticket._id);
+      if (tickets.length === 1 && page > 1) updateQuery({ page: String(page - 1) }, false);
+      else setRetry((value) => value + 1);
+    } catch (reason) {
+      setError(getApiErrorMessage(reason, "The ticket could not be deleted."));
+    } finally {
+      setDeletingId("");
+    }
+  };
+
+  const onSort = (field: "createdAt" | "updatedAt") => updateQuery({ sortBy: field, sortOrder: sortBy === field && sortOrder === "desc" ? "asc" : "desc" });
+  const hasFilters = Boolean(searchText || status || priority || query.get("search"));
+
+  return <main className="mx-auto w-full max-w-7xl space-y-6">
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-medium text-[#0f766e]">{user?.name ? `Welcome back, ${user.name}` : "Employee workspace"}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#16263b]">My Tickets</h1><p className="mt-2 text-sm text-[#65758b]">Search and manage your support requests.</p></div><Link href={APP_ROUTES.employeeCreateTicket} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c]"><Plus size={17} />Create ticket</Link></header>
+    <TicketFilters search={searchText} status={status} priority={priority} pageSize={limit} onSearch={setSearchText} onStatus={(value) => updateQuery({ status: value || null })} onPriority={(value) => updateQuery({ priority: value || null })} onPageSize={(value) => updateQuery({ limit: String(value) })} onClear={() => { setSearchText(""); updateQuery({ search: null, status: null, priority: null, page: null, sortBy: null, sortOrder: null }); }} hasFilters={hasFilters} />
+    {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f0c7c3] bg-[#fff6f5] p-4 text-sm text-[#9e2f26]"><span className="inline-flex items-center gap-2"><AlertCircle size={17} />{error}</span><button onClick={() => setRetry((value) => value + 1)} className="rounded-lg border border-[#e7b6b1] px-3 py-2 font-semibold hover:bg-white">Retry</button></div>}
+    <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#edf1f5] px-5 py-4"><div><h2 className="font-semibold text-[#16263b]">Ticket list</h2><p className="mt-1 text-xs text-[#8291a3]">{loading ? "Loading matching tickets…" : `${totalRecords.toLocaleString()} matching ${totalRecords === 1 ? "ticket" : "tickets"}`}</p></div></div>
+      {loading ? <div role="status" className="p-10 text-center text-sm text-[#65758b]">Loading your tickets…</div> : error ? <div className="p-10 text-center text-sm text-[#8291a3]">Ticket list is unavailable until the request succeeds.</div> : tickets.length ? <TicketTable tickets={tickets} sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} onDelete={deleteTicket} /> : <div className="p-10 text-center"><TicketIcon className="mx-auto text-[#9aa8b8]" size={28} /><p className="mt-3 font-semibold text-[#52647a]">{hasFilters ? "No tickets match these filters" : "You haven’t created any tickets yet"}</p><p className="mt-1 text-sm text-[#8291a3]">{hasFilters ? "Try changing your search or clearing filters." : "Create a ticket to get help from your support team."}</p>{hasFilters ? <button type="button" onClick={() => { setSearchText(""); updateQuery({ search: null, status: null, priority: null, page: null, sortBy: null, sortOrder: null }); }} className="mt-4 text-sm font-semibold text-[#0f766e] hover:underline">Clear filters</button> : <Link href={APP_ROUTES.employeeCreateTicket} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0f766e] px-4 text-sm font-semibold text-white"><Plus size={16} />Create ticket</Link>}</div>}
+      {!loading && !error && totalRecords > 0 && <TicketPagination page={page} totalPages={totalPages} totalRecords={totalRecords} limit={limit} onPage={(nextPage) => updateQuery({ page: String(nextPage) }, false)} />}
+    </section>
+    {deletingId && <p role="status" className="sr-only">Deleting ticket…</p>}
+  </main>;
+}

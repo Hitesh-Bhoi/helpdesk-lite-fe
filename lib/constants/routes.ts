@@ -30,6 +30,8 @@ export const APP_ROUTES = {
   login: "/login",
   signup: "/signup",
   employeeDashboard: "/employee/dashboard",
+  employeeTickets: "/employee/tickets",
+  employeeCreateTicket: "/employee/tickets/create",
   agentDashboard: "/agent/dashboard",
   adminDashboard: "/admin/dashboard",
 } as const;

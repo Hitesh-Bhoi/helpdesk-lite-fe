@@ -3,11 +3,13 @@
 import { useCallback, type ReactNode } from "react";
 import { AlertCircle, ClipboardList, Clock3, CheckCircle2, CircleDot, Users, Ticket } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { dashboardService } from "@/features/dashboard/services/dashboard.service";
 import { useDashboard } from "@/features/dashboard/hooks/useDashboard";
 import type { Ticket as TicketModel } from "@/lib/types/ticket";
+import { APP_ROUTES } from "@/lib/constants/routes";
 
-function MetricCard({ label, value, icon: Icon, tone }: { label: string; value: number | null; icon: LucideIcon; tone: string }) {
+export function MetricCard({ label, value, icon: Icon, tone }: { label: string; value: number | null; icon: LucideIcon; tone: string }) {
   return <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm sm:p-6">
     <div className="flex items-start justify-between gap-3"><p className="text-sm font-medium text-[#65758b]">{label}</p><span className={`flex size-10 items-center justify-center rounded-xl ${tone}`}><Icon size={19} aria-hidden="true" /></span></div>
     <p className="mt-5 text-3xl font-semibold tracking-tight text-[#16263b]">{value === null ? "—" : value.toLocaleString()}</p>
@@ -22,6 +24,16 @@ function DashboardState({ loading, error, onRetry }: { loading: boolean; error: 
   return <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#f0c7c3] bg-[#fff6f5] p-5 sm:flex-row sm:items-center sm:justify-between"><p className="flex items-center gap-2 text-sm text-[#9e2f26]"><AlertCircle size={18} aria-hidden="true" />{error}</p><button onClick={onRetry} className="rounded-lg border border-[#e7b6b1] px-3 py-2 text-sm font-semibold text-[#9e2f26] hover:bg-white">Try again</button></div>;
 }
 
+export function TicketStatusBadge({ status }: { status: TicketModel["status"] }) {
+  const styles = { open: "bg-[#fff5e8] text-[#a65f0b]", in_progress: "bg-[#eef2ff] text-[#4b5db1]", resolved: "bg-[#edf8f1] text-[#287a48]" };
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${styles[status]}`}>{status.replace("_", " ")}</span>;
+}
+
+export function TicketPriorityBadge({ priority }: { priority: TicketModel["priority"] }) {
+  const styles = { low: "bg-[#f1f5f9] text-[#52647a]", medium: "bg-[#eef2ff] text-[#4b5db1]", high: "bg-[#fff0ed] text-[#b93828]" };
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${styles[priority]}`}>{priority}</span>;
+}
+
 function RecentTickets({ tickets, loading, label = "Recent tickets", failed = false }: { tickets: TicketModel[] | null; loading: boolean; label?: string; failed?: boolean }) {
   return <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white">
     <div className="border-b border-[#edf1f5] px-5 py-4 sm:px-6"><h2 className="font-semibold text-[#16263b]">{label}</h2><p className="mt-1 text-xs text-[#8291a3]">Latest activity from your ticket queue</p></div>
@@ -32,11 +44,18 @@ function RecentTickets({ tickets, loading, label = "Recent tickets", failed = fa
 export function EmployeeDashboard({ name }: { name: string }) {
   const load = useCallback(() => dashboardService.employee(), []);
   const { data, loading, error, refresh } = useDashboard(load);
-  return <DashboardFrame name={name} heading="Employee dashboard" subheading="A quick look at your support requests.">
+  return <DashboardFrame name={name} heading="Employee dashboard" subheading="A quick look at your support requests." action={<div className="flex gap-2"><Link href={APP_ROUTES.employeeTickets} className="inline-flex min-h-11 items-center rounded-xl border border-[#dce4ee] px-4 text-sm font-semibold text-[#26384e] hover:bg-[#f4f7fb]">View all tickets</Link><Link href={APP_ROUTES.employeeCreateTicket} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0f766e] px-4 text-sm font-semibold text-white hover:bg-[#0b625c]"><Ticket size={17} />Create ticket</Link></div>}>
     <DashboardState loading={loading} error={error} onRetry={refresh} />
     {!error && <Metrics><MetricCard label="Total tickets" value={data?.total ?? null} icon={Ticket} tone="bg-[#e9f5f2] text-[#0f766e]" /><MetricCard label="Open" value={data?.open ?? null} icon={CircleDot} tone="bg-[#fff5e8] text-[#b76b12]" /><MetricCard label="In progress" value={data?.inProgress ?? null} icon={Clock3} tone="bg-[#eef2ff] text-[#5367bd]" /><MetricCard label="Resolved" value={data?.resolved ?? null} icon={CheckCircle2} tone="bg-[#edf8f1] text-[#318451]" /></Metrics>}
-    <RecentTickets tickets={data?.recent ?? null} loading={loading} failed={Boolean(error)} />
+    <EmployeeRecentTickets tickets={data?.recent ?? null} loading={loading} failed={Boolean(error)} />
   </DashboardFrame>;
+}
+
+function EmployeeRecentTickets({ tickets, loading, failed }: { tickets: TicketModel[] | null; loading: boolean; failed: boolean }) {
+  return <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white">
+    <header className="flex items-center justify-between border-b border-[#edf1f5] px-5 py-4 sm:px-6"><div><h2 className="font-semibold text-[#16263b]">Recent tickets</h2><p className="mt-1 text-xs text-[#8291a3]">Your latest support requests</p></div><Link href={APP_ROUTES.employeeTickets} className="text-sm font-semibold text-[#0f766e] hover:underline">View all</Link></header>
+    {loading ? <p role="status" className="p-6 text-sm text-[#65758b]">Loading recent tickets…</p> : failed ? <p className="p-6 text-sm text-[#8291a3]">Recent ticket data is unavailable.</p> : !tickets?.length ? <div className="px-6 py-10 text-center"><ClipboardList className="mx-auto text-[#9aa8b8]" size={24} /><p className="mt-3 text-sm font-medium text-[#52647a]">No tickets yet</p><p className="mt-1 text-xs text-[#8291a3]">Create a ticket when you need support.</p></div> : <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left"><thead className="bg-[#f8fafc] text-xs font-semibold uppercase tracking-wide text-[#8291a3]"><tr><th className="px-5 py-3 sm:px-6">Ticket</th><th className="px-4 py-3">Subject</th><th className="px-4 py-3">Priority</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Created</th><th className="px-5 py-3 sm:px-6">Action</th></tr></thead><tbody className="divide-y divide-[#edf1f5]">{tickets.map((ticket) => <tr key={ticket._id} className="text-sm"><td className="px-5 py-4 font-mono text-xs text-[#65758b] sm:px-6">#{ticket._id.slice(-6).toUpperCase()}</td><td className="max-w-64 truncate px-4 py-4 font-medium text-[#26384e]">{ticket.title}</td><td className="px-4 py-4"><TicketPriorityBadge priority={ticket.priority} /></td><td className="px-4 py-4"><TicketStatusBadge status={ticket.status} /></td><td className="whitespace-nowrap px-4 py-4 text-[#65758b]">{new Date(ticket.createdAt).toLocaleDateString()}</td><td className="px-5 py-4 sm:px-6"><span className="text-xs text-[#9aa8b8]">Details unavailable</span></td></tr>)}</tbody></table></div>}
+  </section>;
 }
 
 export function AgentDashboard({ name }: { name: string }) {
