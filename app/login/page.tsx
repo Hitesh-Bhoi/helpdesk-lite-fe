@@ -16,6 +16,7 @@ export default function LoginPage() {
         eyebrow="Welcome back"
         title="Sign in to your account"
         description="Enter your work email and password to continue."
+        variant="login"
       >
         <LoginForm />
       </AuthLayout>

@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowRightToLine, Mail, LockKeyhole } from "lucide-react";
 import {
   loginSchema,
   type LoginInput,
@@ -72,14 +73,16 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-6">
       {apiError && <AuthAlert>{apiError}</AuthAlert>}
       <FormField
         id="email"
         label="Email address"
         type="email"
         autoComplete="email"
-        placeholder="you@company.com"
+        placeholder="Enter your email"
+        icon={<Mail size={22} strokeWidth={2.2} />}
+        appearance="signup"
         value={values.email}
         error={errors.email}
         onChange={(value) => update("email", value)}
@@ -89,19 +92,23 @@ export function LoginForm() {
         label="Password"
         autoComplete="current-password"
         value={values.password}
+        icon={<LockKeyhole size={22} strokeWidth={2.2} />}
+        appearance="signup"
         error={errors.password}
         onChange={(value) => update("password", value)}
       />
-      <div className="pt-1">
-        <AuthSubmitButton pending={pending} pendingText="Signing in…">
-          Sign in
+      <div className="pt-0">
+        <Link href="#" className="mb-5 block text-right text-base font-semibold text-[#0649d9] hover:underline">Forgot password?</Link>
+        <AuthSubmitButton pending={pending} pendingText="Signing in…" tone="blue">
+          <ArrowRightToLine size={22} /> Login
         </AuthSubmitButton>
       </div>
-      <p className="text-center text-sm text-[#65758b]">
-        New to HelpDesk Lite?{" "}
+      <div className="flex items-center gap-3 text-center text-[#101827] before:h-px before:flex-1 before:bg-[#d3dceb] after:h-px after:flex-1 after:bg-[#d3dceb]"><span className="rounded-full bg-[#eef3fb] px-3 py-1 text-sm font-semibold">or</span></div>
+      <p className="text-center text-base text-[#101827]">
+        Don’t have an account?{" "}
         <Link
           href={APP_ROUTES.signup}
-          className="font-semibold text-[#0f766e] underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-[#0f766e]"
+          className="font-bold text-[#0649d9] underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-[#0649d9]"
         >
           Create an account
         </Link>
